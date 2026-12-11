@@ -1,0 +1,49 @@
+{
+  "name": "fuchsframing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "payload": "payload",
+    "generate:types": "payload generate:types",
+    "generate:importmap": "payload generate:importmap",
+    "seed": "payload run src/seed.ts"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@payloadcms/db-postgres": "3.96.0",
+    "@payloadcms/email-resend": "3.96.0",
+    "@payloadcms/next": "3.96.0",
+    "@payloadcms/richtext-lexical": "3.96.0",
+    "@payloadcms/storage-s3": "3.96.0",
+    "cross-env": "^10.1.0",
+    "graphql": "^16.15.0",
+    "next": "16.5.1",
+    "payload": "3.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "^0.35.6",
+    "stripe": "^23.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "sass": "^1.109.0",
+    "typescript": "^7.0.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "sharp",
+      "esbuild"
+    ]
+  }
+}

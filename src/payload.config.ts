@@ -1,0 +1,74 @@
+import path from 'path'
+import { fileURLToPath } from 'url'
+import { buildConfig } from 'payload'
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { s3Storage } from '@payloadcms/storage-s3'
+import { resendAdapter } from '@payloadcms/email-resend'
+import sharp from 'sharp'
+
+import { Users } from './collections/Users'
+import { Media } from './collections/Media'
+import { Products } from './collections/Products'
+import { Orders } from './collections/Orders'
+import { QuoteRequests } from './collections/QuoteRequests'
+import { Settings } from './globals/Settings'
+import { HomePage } from './globals/HomePage'
+import { AboutPage } from './globals/AboutPage'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+const useS3 = Boolean(process.env.S3_BUCKET && process.env.S3_ACCESS_KEY_ID)
+
+export default buildConfig({
+  serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
+  admin: {
+    user: Users.slug,
+    meta: { titleSuffix: ' · Fuchs Framing' },
+    importMap: { baseDir: path.resolve(dirname) },
+  },
+  collections: [Products, Orders, QuoteRequests, Media, Users],
+  globals: [HomePage, AboutPage, Settings],
+  editor: lexicalEditor(),
+  secret: process.env.PAYLOAD_SECRET || '',
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+  db: postgresAdapter({
+    pool: { connectionString: process.env.DATABASE_URI || '' },
+    // In dev Payload pushes schema changes automatically. For production, run
+    // `pnpm payload migrate:create` then `pnpm payload migrate`.
+    push: process.env.NODE_ENV !== 'production',
+  }),
+  sharp,
+  email: process.env.RESEND_API_KEY
+    ? resendAdapter({
+        apiKey: process.env.RESEND_API_KEY,
+        defaultFromAddress: process.env.EMAIL_FROM || 'frames@fuchsframing.com',
+        defaultFromName: 'Fuchs Framing',
+      })
+    : undefined,
+  plugins: [
+    s3Storage({
+      enabled: useS3,
+      collections: {
+        media: process.env.S3_PUBLIC_URL
+          ? {
+              disablePayloadAccessControl: true,
+              generateFileURL: ({ filename, prefix }) =>
+                `${process.env.S3_PUBLIC_URL}/${prefix ? `${prefix}/` : ''}${filename}`,
+            }
+          : true,
+      },
+      bucket: process.env.S3_BUCKET || '',
+      config: {
+        endpoint: process.env.S3_ENDPOINT,
+        region: process.env.S3_REGION || 'us-east-2',
+        forcePathStyle: true,
+        credentials: {
+          accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+        },
+      },
+    }),
+  ],
+})

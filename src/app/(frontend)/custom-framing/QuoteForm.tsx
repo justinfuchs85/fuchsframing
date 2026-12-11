@@ -1,0 +1,107 @@
+'use client'
+import { useActionState, useState } from 'react'
+import { submitQuote, type QuoteState } from './actions'
+
+export function QuoteForm({ product }: { product?: string }) {
+  const [state, action, pending] = useActionState<QuoteState, FormData>(submitQuote, {})
+  const [preview, setPreview] = useState<string | null>(null)
+
+  if (state.ok)
+    return (
+      <div className="form-done" role="status">
+        <h2>Got it, thank you.</h2>
+        <p className="lede">I will look it over and reply by email, usually within a couple of days, with a price and a wood suggestion.</p>
+      </div>
+    )
+
+  return (
+    <form action={action} className="quote-form">
+      <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hp" aria-hidden />
+      {product ? <input type="hidden" name="product" value={product} /> : null}
+
+      <fieldset>
+        <legend>What are we framing?</legend>
+        <div className="choice-row">
+          {[
+            ['print', 'Print or photo'],
+            ['canvas', 'Canvas'],
+            ['paper', 'Original on paper'],
+            ['object', 'Object or keepsake'],
+          ].map(([v, l], i) => (
+            <label key={v} className="choice">
+              <input type="radio" name="artworkType" value={v} defaultChecked={i === 0} />
+              <span>{l}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="field-row">
+        <label className="field">
+          <span>Width (in)</span>
+          <input name="width" inputMode="decimal" placeholder="16" />
+        </label>
+        <label className="field">
+          <span>Height (in)</span>
+          <input name="height" inputMode="decimal" placeholder="20" />
+        </label>
+        <label className="field">
+          <span>Wood</span>
+          <select name="wood" defaultValue="help">
+            <option value="help">Help me choose</option>
+            <option value="walnut">Walnut</option>
+            <option value="cherry">Cherry</option>
+            <option value="oak">Red Oak</option>
+            <option value="maple">Maple</option>
+          </select>
+        </label>
+      </div>
+
+      <label className="field upload">
+        <span>A photo of the piece (optional, helps a lot)</span>
+        <input
+          type="file"
+          name="photo"
+          accept="image/*"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            setPreview(f ? URL.createObjectURL(f) : null)
+          }}
+        />
+        {preview ? <img src={preview} alt="Your upload" className="upload-preview" /> : null}
+      </label>
+
+      <label className="field">
+        <span>Anything else?</span>
+        <textarea name="message" rows={4} placeholder="Where it will hang, colors in the room, a deadline, a frame on the site you liked…" />
+      </label>
+
+      <div className="field-row">
+        <label className="field">
+          <span>Name</span>
+          <input name="name" required autoComplete="name" />
+        </label>
+        <label className="field">
+          <span>Email</span>
+          <input name="email" type="email" required autoComplete="email" />
+        </label>
+      </div>
+      <div className="field-row">
+        <label className="field">
+          <span>Phone (optional)</span>
+          <input name="phone" type="tel" autoComplete="tel" />
+        </label>
+        <label className="field">
+          <span>Need it by (optional)</span>
+          <input name="neededBy" placeholder="e.g. Mother’s Day" />
+        </label>
+      </div>
+      <label className="check">
+        <input type="checkbox" name="pickup" /> I can pick up in Grand Rapids
+      </label>
+
+      {state.error ? <p className="error" role="alert">{state.error}</p> : null}
+      <button className="btn" disabled={pending}>{pending ? 'Sending…' : 'Send my request'}</button>
+    </form>
+  )
+}
