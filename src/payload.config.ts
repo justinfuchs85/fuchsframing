@@ -7,6 +7,7 @@ import { s3Storage } from '@payloadcms/storage-s3'
 import { resendAdapter } from '@payloadcms/email-resend'
 import sharp from 'sharp'
 
+import { migrations } from './migrations'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Products } from './collections/Products'
@@ -35,6 +36,11 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URI || '' },
+    // Tables live in their own Postgres schema so this can share a Supabase
+    // project (Fuchs Labs) without touching other apps, and move out later with
+    // pg_dump --schema=fuchsframing.
+    schemaName: process.env.DATABASE_SCHEMA || 'fuchsframing',
+    prodMigrations: migrations,
     // In dev Payload pushes schema changes automatically. For production, run
     // `pnpm payload migrate:create` then `pnpm payload migrate`.
     push: process.env.NODE_ENV !== 'production',

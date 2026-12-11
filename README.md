@@ -31,13 +31,16 @@ SEED_ADMIN_EMAIL=you@x.com SEED_ADMIN_PASSWORD=... pnpm seed   # loads the 5 cur
 
 ## Launch checklist
 
-### 1. Supabase
-1. New project (e.g. `fuchsframing`), US East.
-2. **Database → Connection string → Transaction pooler** (port 6543) → `DATABASE_URI`.
-3. **Storage** → new bucket `media`, set to **Public**.
-4. **Storage → S3 Connection** → create an access key → `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
-5. `S3_PUBLIC_URL` = `https://<project-ref>.supabase.co/storage/v1/object/public/media`.
-6. Create the schema once from your laptop: `pnpm payload migrate:create initial && pnpm payload migrate` (with the Supabase `DATABASE_URI` in `.env`). Then `pnpm seed`.
+### 1. Supabase (done: lives in the Fuchs Labs project)
+The store uses its own Postgres schema, `fuchsframing`, inside the **Fuchs Labs** project, plus a public storage bucket, `fuchsframing-media`. The tables and the 5 products are already loaded, and the migration is recorded, so nothing needs to run.
+
+You still need to fill in two secrets in Vercel:
+1. **Database password:** Fuchs Labs → Connect → Transaction pooler string → `DATABASE_URI` (port 6543).
+2. **Storage keys:** Storage → S3 Connection → New access key → `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
+
+**Moving it to its own project later:** `pg_dump --schema=fuchsframing --no-owner` from Fuchs Labs, then `psql` into the new project. Copy the bucket with `aws s3 sync`, then update `DATABASE_URI` and the `S3_*` variables in Vercel and redeploy.
+
+Schema changes from now on: edit a collection, run `pnpm payload migrate:create name`, and commit. Vercel runs pending migrations on deploy (`prodMigrations`).
 
 ### 2. Stripe
 1. Use **test mode** first. Developers → API keys → `STRIPE_SECRET_KEY`.
