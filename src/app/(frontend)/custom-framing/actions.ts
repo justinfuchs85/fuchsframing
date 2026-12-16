@@ -60,7 +60,7 @@ export async function submitQuote(_prev: QuoteState, form: FormData): Promise<Qu
         subject: `Custom frame request from ${name}`,
         text: `${name} <${email}>\nSize: ${doc.artworkSize || 'n/a'}\nWood: ${doc.woodPreference}\n\n${message}\n\n${process.env.NEXT_PUBLIC_SERVER_URL}/admin/collections/quote-requests/${doc.id}`,
       })
-      .catch(() => null)
+      .catch((e: unknown) => payload.logger.error({ err: e }, 'Quote alert email failed'))
   }
   return { ok: true }
 }
