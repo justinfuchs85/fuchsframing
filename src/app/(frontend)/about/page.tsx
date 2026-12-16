@@ -17,7 +17,7 @@ export default async function About() {
     <div className="page-top">
       <div className="wrap about">
         <Reveal className="about-media">
-          {photo ? <div className="photo"><img src={photo} alt="" /></div> : <FrameArt wood="walnut" ratio="4 / 5" variant={2} thickness="wide" />}
+          {photo ? <div className="photo marked"><img src={photo} alt="" /></div> : <FrameArt wood="walnut" ratio="4 / 5" variant={2} thickness="wide" />}
         </Reveal>
         <Reveal className="about-copy" delay={100}>
           <h1>{about?.headline || 'A one-person shop in Grand Rapids.'}</h1>

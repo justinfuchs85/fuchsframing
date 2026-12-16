@@ -42,9 +42,12 @@ export default async function Shop({ searchParams }: { searchParams: SP }) {
   return (
     <div className="page-top">
       <div className="wrap">
-        <Reveal className="page-head">
-          <h1>The shop</h1>
-          <p className="lede">Everything here was built by hand. Ready-to-ship pieces are one of a kind; made-to-order frames are cut once you order.</p>
+        <Reveal className="shop-head">
+          <div>
+            <h1>The shop</h1>
+            <p className="lede">Everything here was built by hand. Ready-to-ship pieces are one of a kind; made-to-order frames are cut once you order.</p>
+          </div>
+          <span className="count">{String(docs.length).padStart(2, '0')} {docs.length === 1 ? 'piece' : 'pieces'} on the rack</span>
         </Reveal>
         <nav className="filters" aria-label="Filter products">
           {FILTERS.map((f) => {

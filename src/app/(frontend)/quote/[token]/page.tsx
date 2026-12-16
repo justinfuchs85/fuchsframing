@@ -38,50 +38,45 @@ export default async function QuoteReview({ params }: { params: Promise<{ token:
             : 'Please look everything over before you pay. If anything is off, reply to my email and I will fix it first.'}
         </p>
 
-        <h2 className="quote-title">{q.quoteTitle || 'Custom frame'}</h2>
-        <dl className="specs">
-          {rows.map((r) => (
-            <div key={r.label}>
-              <dt>{r.label}</dt>
-              <dd>{r.value}</dd>
+        <div className="work-order quote-sheet">
+          <div className="wo-head">
+            <h2>{q.quoteTitle || 'Custom frame'}</h2>
+            <span>Quote #{String(q.id).padStart(4, '0')}</span>
+          </div>
+          <dl className="spec">
+            {rows.map((r) => (
+              <div key={r.label}>
+                <dt>{r.label}</dt>
+                <dd>{r.value}</dd>
+              </div>
+            ))}
+            {q.artworkPhoto ? (
+              <div>
+                <dt>Your photo</dt>
+                <dd>Received</dd>
+              </div>
+            ) : null}
+            <div className="spec-price">
+              <dt>Price</dt>
+              <dd>{money(q.quotedPrice)}</dd>
             </div>
-          ))}
-          {q.artworkPhoto ? (
-            <div>
-              <dt>Your photo</dt>
-              <dd>Received</dd>
-            </div>
+          </dl>
+          {q.message ? (
+            <p className="wo-notes"><b>Your notes</b>{q.message}</p>
           ) : null}
-        </dl>
+          {q.quoteDetails ? (
+            <p className="wo-notes"><b>Details</b>{q.quoteDetails}</p>
+          ) : null}
+          {!paid && q.paymentLink ? (
+            <>
+              <a href={q.paymentLink} className="btn btn-light btn-block">Looks right, pay {money(q.quotedPrice)}</a>
+              <p className="pay-note">Secure payment by Stripe.{q.pickup ? '' : ' You’ll enter your shipping address on the next page.'}</p>
+            </>
+          ) : null}
+        </div>
 
-        {q.message ? (
-          <div className="quote-notes">
-            <h3>Your notes</h3>
-            <p>{q.message}</p>
-          </div>
-        ) : null}
-        {q.quoteDetails ? (
-          <div className="quote-notes">
-            <h3>Details</h3>
-            <p>{q.quoteDetails}</p>
-          </div>
-        ) : null}
-
-        <dl className="specs quote-total">
-          <div>
-            <dt>Price</dt>
-            <dd>{money(q.quotedPrice)}</dd>
-          </div>
-        </dl>
-
-        {!paid && q.paymentLink ? (
-          <>
-            <a href={q.paymentLink} className="btn btn-block">Looks right, pay {money(q.quotedPrice)}</a>
-            <p className="small muted center">Secure payment by Stripe. {q.pickup ? '' : 'You will enter your shipping address on the next page.'}</p>
-          </>
-        ) : null}
-        <p className="small muted center">
-          <Link href="/shipping-returns">Shipping &amp; returns</Link>
+        <p className="small muted center quote-after">
+          <Link href="/shipping-returns" className="text-link">Shipping &amp; returns</Link>
         </p>
       </div>
     </div>

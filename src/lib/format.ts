@@ -8,3 +8,17 @@ export const WOOD_TONES: Record<string, { label: string; light: string; mid: str
   maple: { label: 'Maple', light: '#efdcbc', mid: '#dcc297', dark: '#b89b6c' },
   other: { label: 'Mixed', light: '#bfa07c', mid: '#94744f', dark: '#62492f' },
 }
+
+const FRACTIONS: Record<string, string> = { '125': '⅛', '25': '¼', '375': '⅜', '5': '½', '625': '⅝', '75': '¾', '875': '⅞' }
+const inch = (n: string) => {
+  const [whole, dec] = n.split('.')
+  return dec && FRACTIONS[dec] ? `${whole}${FRACTIONS[dec]}` : n
+}
+/** "8x10" → "8 × 10 in", "12.375x12.375" → "12⅜ × 12⅜ in". Anything else passes through. */
+export const fmtSize = (s?: string | null) => {
+  if (!s) return ''
+  const m = s.trim().match(/^(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(?:in|")?$/i)
+  return m ? `${inch(m[1])} × ${inch(m[2])} in` : s
+}
+/** A stable part number for the shop-drawing labels. */
+export const partNo = (id: number | string) => `No. ${String(id).padStart(3, '0')}`

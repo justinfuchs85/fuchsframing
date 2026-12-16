@@ -1,65 +1,82 @@
 import Link from 'next/link'
 import { payloadClient } from '@/lib/payload'
 import { imageUrl } from '@/lib/media'
+import { money } from '@/lib/format'
 import { FrameArt } from './components/FrameArt'
 import { ProductCard } from './components/ProductCard'
 import { Reveal } from './components/Reveal'
-import { HeroParallax } from './components/HeroParallax'
+import { Dim } from './components/Drawing'
+import { CutListSheet, Elevation } from './components/CutList'
 
 export const revalidate = 60
 
 const WOODS = [
-  { key: 'walnut', name: 'Walnut', note: 'Dark chocolate brown with streaks of cream sapwood. The most asked-for.' },
-  { key: 'cherry', name: 'Cherry', note: 'Starts a pinkish tan and deepens to warm red-brown in sunlight over a year or so.' },
-  { key: 'oak', name: 'Red Oak', note: 'Open, bold grain and a honey color. Sturdy and a little rustic.' },
-  { key: 'maple', name: 'Maple', note: 'Pale and quiet with a tight grain. Lets bright art do the talking.' },
+  { key: 'walnut', code: 'WAL', name: 'Walnut', note: 'Dark chocolate with streaks of cream sapwood. The most asked-for.' },
+  { key: 'cherry', code: 'CHY', name: 'Cherry', note: 'Starts pinkish tan and deepens to warm red-brown over a year in the light.' },
+  { key: 'oak', code: 'ROK', name: 'Red Oak', note: 'Open, bold grain and a honey color. Sturdy and a little rustic.' },
+  { key: 'maple', code: 'MPL', name: 'Maple', note: 'Pale and quiet with a tight grain. Lets bright art do the talking.' },
 ]
 
 const DEFAULT_PROCESS = [
-  { title: 'It starts as rough lumber', body: 'Boards come from a local sawmill, mostly walnut, cherry and red oak. Some still have bark on them.' },
-  { title: 'Milled, cut and joined', body: 'Each board is planed, ripped to width and cut into mitered corners that are glued and pinned.' },
-  { title: 'Sanded and oiled', body: 'A hand-rubbed oil finish brings out the grain. Small saw marks sometimes stay. That is on purpose.' },
-  { title: 'Ready for your wall', body: 'Glazing, backing and hanging hardware go in, and it ships or waits for pickup.' },
+  { title: 'Rough lumber', body: 'Boards from a local sawmill, mostly walnut, cherry and red oak. Some still have bark on them.' },
+  { title: 'Milled and mitered', body: 'Planed, ripped to width, cut at 45° and glued with splined corners.' },
+  { title: 'Sanded and oiled', body: 'A hand-rubbed oil finish brings out the grain. Small saw marks sometimes stay, on purpose.' },
+  { title: 'Ready for your wall', body: 'Glazing, backing and hanging hardware go in. It ships, or waits for pickup.' },
 ]
 
 export default async function Home() {
   const payload = await payloadClient()
-  const [home, featured] = await Promise.all([
+  const [home, featured, settings] = await Promise.all([
     payload.findGlobal({ slug: 'home-page', depth: 1 }).catch(() => null),
     payload.find({ collection: 'products', where: { featured: { equals: true } }, sort: 'sortOrder', limit: 4, depth: 1 }),
+    payload.findGlobal({ slug: 'settings' }).catch(() => null),
   ])
 
   const headline = home?.headline || 'Frames made from real wood, one at a time.'
   const intro =
     home?.intro ||
-    'Walnut, cherry, oak and maple, cut and joined by hand in Grand Rapids. Pick one from the shop, or send me your art and I will build a frame for it.'
+    'Walnut, cherry, red oak and maple, milled and mitered by hand in Grand Rapids. Pick one off the bench, or send me your art and I’ll build to fit.'
   const heroSrc = imageUrl(home?.heroImage, 'large')
   const process = home?.process?.length ? home.process : DEFAULT_PROCESS
+  const photoA = imageUrl(home?.process?.[0]?.image, 'card') || '/img/rough-lumber.jpg'
+  const photoB = imageUrl(home?.process?.[1]?.image, 'card') || '/img/stack-splines.jpg'
+  const leadTime = featured.docs.find((p) => p.availability === 'made-to-order' && p.leadTime)?.leadTime
 
   return (
     <>
-      <section className={`hero${heroSrc ? ' has-photo' : ''}`}>
-        {heroSrc ? (
-          <img className="hero-photo" src={heroSrc} alt="" />
-        ) : (
-          <HeroParallax>
-            <div className="wall">
-              <FrameArt wood="walnut" ratio="4 / 5" variant={0} className="wall-a" thickness="wide" />
-              <FrameArt wood="cherry" ratio="1 / 1" variant={1} className="wall-b" />
-              <FrameArt wood="maple" ratio="3 / 4" variant={2} className="wall-c" />
-              <FrameArt wood="oak" ratio="4 / 3" variant={3} className="wall-d" thickness="thin" mat={false} />
+      <section className="hero">
+        <div className="wrap hero-grid">
+          <Reveal>
+            <h1>{headline}</h1>
+            <p className="lede">{intro}</p>
+            <div className="btn-row">
+              <Link href="/shop" className="btn">Shop frames</Link>
+              <Link href="/custom-framing" className="btn btn-ghost">Get a custom quote</Link>
             </div>
-          </HeroParallax>
-        )}
-        <div className="wrap hero-copy">
-          <h1>{headline}</h1>
-          <p className="lede">{intro}</p>
-          <div className="btn-row">
-            <Link href="/shop" className="btn">Shop frames</Link>
-            <Link href="/custom-framing" className="btn btn-ghost">Get a custom quote</Link>
-          </div>
+          </Reveal>
+          <Reveal className="hero-figure" delay={120}>
+            <Dim v>1½ in face</Dim>
+            <div className="hero-photo marked">
+              {heroSrc ? (
+                <img src={heroSrc} alt="Mitered hardwood frame corners with contrasting splines" />
+              ) : (
+                <FrameArt wood="walnut" ratio="4 / 3" variant={0} thickness="wide" />
+              )}
+              <span className="hero-callout"><i aria-hidden="true" />Splined miter, 45°</span>
+            </div>
+            <Dim>11 × 14 in opening</Dim>
+          </Reveal>
         </div>
       </section>
+
+      <div className="spec-strip">
+        <ul className="wrap">
+          <li><b>4 species</b> · walnut, cherry, oak, maple</li>
+          <li><b>Lead time</b> · {leadTime || 'made to order'}</li>
+          <li><b>Pickup</b> · Grand Rapids, free</li>
+          <li><b>Shipping</b> · {settings?.shippingRate ? `US, ${money(settings.shippingRate)} flat` : 'US'}</li>
+        </ul>
+      </div>
 
       {featured.docs.length ? (
         <section className="section">
@@ -70,7 +87,7 @@ export default async function Home() {
             </Reveal>
             <div className="product-grid">
               {featured.docs.map((p, i) => (
-                <Reveal key={p.id} delay={i * 80}>
+                <Reveal key={p.id} delay={i * 70}>
                   <ProductCard p={p} i={i} />
                 </Reveal>
               ))}
@@ -79,42 +96,66 @@ export default async function Home() {
         </section>
       ) : null}
 
-      <section className="section process">
+      <div className="wrap"><hr className="ruler" /></div>
+
+      <section className="section">
         <div className="wrap process-grid">
-          <div className="process-intro">
+          <div>
             <Reveal>
               <h2>From the sawmill to your wall</h2>
-              <p className="muted">Every frame is cut from a board I picked out, so no two have the same grain.</p>
+              <p className="lede">Every frame starts as a rough board I picked out, so no two share the same grain.</p>
             </Reveal>
-          </div>
-          <ol className="process-steps">
-            {process.map((s: any, i: number) => {
-              const src = imageUrl(s.image, 'card')
-              return (
-                <Reveal as="li" key={i} className="process-step">
+            <ol className="process-steps">
+              {process.map((s: any, i: number) => (
+                <Reveal as="li" key={i} className="process-step" delay={i * 60}>
                   <span className="step-num">{String(i + 1).padStart(2, '0')}</span>
                   <div>
                     <h3>{s.title}</h3>
                     {s.body ? <p>{s.body}</p> : null}
                   </div>
-                  {src ? <img className="step-photo" src={src} alt="" loading="lazy" /> : null}
                 </Reveal>
-              )
-            })}
-          </ol>
+              ))}
+            </ol>
+          </div>
+          <Reveal className="process-photos" delay={120}>
+            <figure>
+              <div className="photo marked"><img src={photoA} alt="Rough-sawn boards before milling" loading="lazy" /></div>
+              <figcaption>01 · Rough stock</figcaption>
+            </figure>
+            <figure>
+              <div className="photo marked"><img src={photoB} alt="A stack of frames showing splined corners" loading="lazy" /></div>
+              <figcaption>02 · Splined corners</figcaption>
+            </figure>
+          </Reveal>
         </div>
       </section>
 
-      <section className="section woods">
+      <section className="section cutlist-sec">
         <div className="wrap">
-          <Reveal>
+          <Reveal className="section-head">
+            <div>
+              <h2>Every frame starts as a cut list</h2>
+              <p className="lede">Four sticks, four splines and some glue. Here’s the list for an 11 × 14, worked out before a board touches the saw.</p>
+            </div>
+          </Reveal>
+          <div className="cutlist-grid">
+            <Reveal><Elevation /></Reveal>
+            <Reveal delay={120}><CutListSheet /></Reveal>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <Reveal className="section-head">
             <h2>Four woods, four personalities</h2>
+            <Link href="/shop" className="text-link">Shop by wood</Link>
           </Reveal>
           <div className="wood-grid">
             {WOODS.map((w, i) => (
-              <Reveal key={w.key} delay={i * 90} className="wood-card">
+              <Reveal key={w.key} delay={i * 70} className="wood-card">
                 <Link href={`/shop?wood=${w.key}`}>
-                  <div className={`swatch swatch-${w.key}`} aria-hidden />
+                  <div className={`board swatch-${w.key}`} data-stock={w.code} aria-hidden />
                   <h3>{w.name}</h3>
                   <p>{w.note}</p>
                 </Link>
@@ -124,22 +165,34 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="section custom-cta">
+      <section className="section night">
         <div className="wrap custom-grid">
-          <Reveal className="custom-visual">
-            {imageUrl(home?.customImage, 'card') ? (
-              <img src={imageUrl(home?.customImage, 'card')!} alt="" />
-            ) : (
-              <FrameArt wood="walnut" ratio="4 / 3" variant={4} thickness="thin" mat={false} />
-            )}
-          </Reveal>
-          <Reveal className="custom-copy" delay={120}>
+          <Reveal>
             <h2>{home?.customHeadline || 'Have something that needs a frame?'}</h2>
             <p className="lede">
               {home?.customBody ||
-                'Prints, canvases, a kid’s drawing, a jersey. Send a photo and the size, and I will reply with a price and a wood recommendation.'}
+                'Prints, canvases, a kid’s drawing, a jersey. Send a photo and the size. You get a quote you can check line by line before you pay a cent.'}
             </p>
-            <Link href="/custom-framing" className="btn">Start a custom order</Link>
+            <div className="btn-row">
+              <Link href="/custom-framing" className="btn btn-light">Start a custom order</Link>
+            </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <div className="work-order">
+              <div className="wo-head">
+                <h3>Work order</h3>
+                <span>Quote #0142</span>
+              </div>
+              <dl className="spec">
+                <div><dt>Frame</dt><dd>Picture frame</dd></div>
+                <div><dt>Wood</dt><dd>Walnut</dd></div>
+                <div><dt>Size</dt><dd>16 × 20 in</dd></div>
+                <div><dt>Framing</dt><dd>Signed print</dd></div>
+                <div><dt>Ready by</dt><dd>Two weeks out</dd></div>
+                <div><dt>Delivery</dt><dd>Pickup, Grand Rapids</dd></div>
+                <div className="spec-price"><dt>Price</dt><dd><span className="blank">your price</span></dd></div>
+              </dl>
+            </div>
           </Reveal>
         </div>
       </section>

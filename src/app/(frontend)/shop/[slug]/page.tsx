@@ -4,11 +4,12 @@ import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { payloadClient } from '@/lib/payload'
 import { imageUrl } from '@/lib/media'
-import { money, WOOD_TONES } from '@/lib/format'
+import { fmtSize, money, partNo, WOOD_TONES } from '@/lib/format'
 import { FrameArt } from '../../components/FrameArt'
 import { AddToCart } from '../../components/AddToCart'
 import { ProductCard } from '../../components/ProductCard'
 import { Reveal } from '../../components/Reveal'
+import { Dim } from '../../components/Drawing'
 
 export const revalidate = 60
 
@@ -71,16 +72,30 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="wrap">
         <nav className="crumbs" aria-label="Breadcrumb">
-          <Link href="/shop">Shop</Link> <span aria-hidden>/</span> <Link href={`/shop?wood=${p.wood}`}>{wood?.label}</Link>
+          <Link href="/shop">Shop</Link> <span aria-hidden>/</span> <Link href={`/shop?wood=${p.wood}`}>{wood?.label}</Link> <span aria-hidden>/</span> <span>{partNo(p.id)}</span>
         </nav>
         <div className="pdp">
           <div className="pdp-gallery">
             {images.length ? (
-              images.map((m, i) => (
-                <div className="photo" key={i}>
-                  <img src={imageUrl(m, 'large') || ''} alt={(typeof m === 'object' && m?.alt) || p.title} loading={i ? 'lazy' : 'eager'} />
+              <>
+                <div className="pdp-lead">
+                  <Dim v>{wood?.label}</Dim>
+                  <div className="photo marked">
+                    <span className="part-tag">{partNo(p.id)}</span>
+                    <img src={imageUrl(images[0], 'large') || ''} alt={(typeof images[0] === 'object' && images[0]?.alt) || p.title} />
+                  </div>
+                  <Dim>{p.size && !/custom/i.test(p.size) ? `${fmtSize(p.size)} opening` : 'Built to fit your art'}</Dim>
                 </div>
-              ))
+                {images.length > 1 ? (
+                  <div className="pdp-thumbs">
+                    {images.slice(1).map((m, i) => (
+                      <div className="photo" key={i}>
+                        <img src={imageUrl(m, 'large') || ''} alt={(typeof m === 'object' && m?.alt) || p.title} loading="lazy" />
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </>
             ) : (
               <div className="pdp-placeholder">
                 <FrameArt wood={p.wood} ratio={ratio} thickness={p.collection === 'float' ? 'thin' : 'wide'} mat={p.collection !== 'float'} />
@@ -98,7 +113,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
             <dl className="specs">
               <div><dt>Wood</dt><dd>{wood?.label}</dd></div>
-              {p.size ? <div><dt>Opening</dt><dd>{p.size}</dd></div> : null}
+              {p.size ? <div><dt>Opening</dt><dd>{fmtSize(p.size)}</dd></div> : null}
               <div>
                 <dt>Availability</dt>
                 <dd>
@@ -133,7 +148,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </div>
             ) : null}
             <div className="wood-note">
-              <div className={`swatch swatch-${p.wood}`} aria-hidden />
+              <div className={`board swatch-${p.wood}`} aria-hidden />
               <p>{WOOD_NOTES[p.wood]}</p>
             </div>
             <p className="small muted">

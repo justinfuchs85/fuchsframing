@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { QuoteForm } from './QuoteForm'
-import { FrameArt } from '../components/FrameArt'
 import { Reveal } from '../components/Reveal'
 
 export const metadata: Metadata = {
@@ -28,16 +27,18 @@ export default async function Custom({ searchParams }: { searchParams: Promise<{
           <ol className="mini-steps">
             {STEPS.map((s, i) => (
               <Reveal as="li" key={i} delay={i * 70}>
+                <b>{String(i + 1).padStart(2, '0')}</b>
                 <strong>{s.t}</strong>
                 <span>{s.b}</span>
               </Reveal>
             ))}
           </ol>
-          <Reveal className="custom-side-art">
-            <FrameArt wood="cherry" ratio="3 / 4" variant={5} thickness="wide" />
-          </Reveal>
         </div>
         <div className="custom-form-wrap">
+          <div className="form-sheet-head">
+            <h2>Quote request</h2>
+            <span>Measure the art, not the old frame</span>
+          </div>
           <QuoteForm product={product} />
         </div>
       </div>

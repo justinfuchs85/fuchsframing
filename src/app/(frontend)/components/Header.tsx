@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useCart } from './Cart'
+import { Mark } from './Drawing'
 
 const nav = [
   { href: '/shop', label: 'Shop' },
@@ -13,27 +14,15 @@ const nav = [
 export function Header() {
   const { count, ready } = useCart()
   const path = usePathname()
-  const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
-  const [photoHero, setPhotoHero] = useState(false)
+  useEffect(() => setOpen(false), [path])
 
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 24)
-    on()
-    window.addEventListener('scroll', on, { passive: true })
-    return () => window.removeEventListener('scroll', on)
-  }, [])
-  useEffect(() => {
-    setOpen(false)
-    setPhotoHero(Boolean(document.querySelector('.hero.has-photo')))
-  }, [path])
-
-  const overHero = path === '/' && !scrolled
   return (
-    <header className={`site-header${scrolled ? ' is-scrolled' : ''}${overHero ? ' over-hero' : ''}${photoHero ? ' has-photo-hero' : ''}${open ? ' is-open' : ''}`}>
+    <header className={`site-header${open ? ' is-open' : ''}`}>
       <div className="wrap header-inner">
         <Link href="/" className="wordmark" aria-label="Fuchs Framing home">
-          Fuchs <span>Framing</span>
+          <Mark size={28} />
+          <span>Fuchs Framing</span>
         </Link>
         <nav className="main-nav" aria-label="Main">
           {nav.map((n) => (
@@ -44,7 +33,7 @@ export function Header() {
         </nav>
         <div className="header-actions">
           <Link href="/cart" className="cart-link">
-            Cart{ready && count > 0 ? <span className="cart-count">{count}</span> : null}
+            Cart{ready && count > 0 ? <span className="cart-count">{String(count).padStart(2, '0')}</span> : null}
           </Link>
           <button className="menu-btn" aria-expanded={open} aria-label="Menu" onClick={() => setOpen((o) => !o)}>
             <span /><span />
