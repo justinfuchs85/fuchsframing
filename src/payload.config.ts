@@ -35,7 +35,13 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URI || '' },
+    // Each Vercel function instance gets its own pool, and the Supabase pooler
+    // is shared with the other Fuchs Labs apps, so keep each pool tiny.
+    pool: {
+      connectionString: process.env.DATABASE_URI || '',
+      max: 2,
+      idleTimeoutMillis: 10_000,
+    },
     // Tables live in their own Postgres schema so this can share a Supabase
     // project (Fuchs Labs) without touching other apps, and move out later with
     // pg_dump --schema=fuchsframing.
