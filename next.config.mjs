@@ -2,6 +2,10 @@ import { withPayload } from '@payloadcms/next/withPayload'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    // www redirects to the bare domain, but accept actions from either just in case.
+    serverActions: { allowedOrigins: ['fuchsframing.com', 'www.fuchsframing.com'] },
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: '*.supabase.co' },
