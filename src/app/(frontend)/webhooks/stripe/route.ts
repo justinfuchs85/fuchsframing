@@ -14,13 +14,17 @@ export const dynamic = 'force-dynamic'
 export async function POST(req: Request) {
   const stripe = getStripe()
   const secret = process.env.STRIPE_WEBHOOK_SECRET
-  if (!stripe || !secret) return new Response('Stripe not configured', { status: 500 })
+  if (!stripe || !secret) {
+    console.error('Stripe webhook: STRIPE_SECRET_KEY or STRIPE_WEBHOOK_SECRET missing')
+    return new Response('Stripe not configured', { status: 500 })
+  }
 
   const body = await req.text()
   let event: Stripe.Event
   try {
     event = stripe.webhooks.constructEvent(body, req.headers.get('stripe-signature') || '', secret)
   } catch (err) {
+    console.error('Stripe webhook rejected: bad signature. Check STRIPE_WEBHOOK_SECRET.', (err as Error).message)
     return new Response(`Bad signature: ${(err as Error).message}`, { status: 400 })
   }
 
