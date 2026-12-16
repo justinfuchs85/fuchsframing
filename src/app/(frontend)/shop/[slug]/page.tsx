@@ -9,7 +9,6 @@ import { FrameArt } from '../../components/FrameArt'
 import { AddToCart } from '../../components/AddToCart'
 import { ProductCard } from '../../components/ProductCard'
 import { Reveal } from '../../components/Reveal'
-import { Dim } from '../../components/Drawing'
 
 export const revalidate = 60
 
@@ -83,7 +82,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     <span className="part-tag">{partNo(p.id)}</span>
                     <img src={imageUrl(images[0], 'large') || ''} alt={(typeof images[0] === 'object' && images[0]?.alt) || p.title} />
                   </div>
-                  <Dim>{p.size && !/custom/i.test(p.size) ? `${fmtSize(p.size)} opening` : 'Built to fit your art'}</Dim>
                 </div>
                 {images.length > 1 ? (
                   <div className="pdp-thumbs">

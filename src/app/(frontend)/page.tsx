@@ -5,7 +5,6 @@ import { money } from '@/lib/format'
 import { FrameArt } from './components/FrameArt'
 import { ProductCard } from './components/ProductCard'
 import { Reveal } from './components/Reveal'
-import { Dim } from './components/Drawing'
 import { CutListSheet, Elevation } from './components/CutList'
 
 export const revalidate = 60
@@ -55,7 +54,6 @@ export default async function Home() {
             </div>
           </Reveal>
           <Reveal className="hero-figure" delay={120}>
-            <Dim v>1½ in face</Dim>
             <div className="hero-photo marked">
               {heroSrc ? (
                 <img src={heroSrc} alt="Mitered hardwood frame corners with contrasting splines" />
@@ -64,7 +62,6 @@ export default async function Home() {
               )}
               <span className="hero-callout"><i aria-hidden="true" />Splined miter, 45°</span>
             </div>
-            <Dim>11 × 14 in opening</Dim>
           </Reveal>
         </div>
       </section>
