@@ -64,6 +64,14 @@ export const Products: CollectionConfig = {
     {
       type: 'row',
       fields: [
+        { name: 'outsideWidth', type: 'number', min: 0, label: 'Outside width (in)', admin: { step: 0.125, description: 'Shown on the photo’s dimension lines' } },
+        { name: 'outsideHeight', type: 'number', min: 0, label: 'Outside height (in)', admin: { step: 0.125 } },
+        { name: 'faceWidth', type: 'number', min: 0, label: 'Face width (in)', admin: { step: 0.125, description: 'Width of the wood you see from the front' } },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
         {
           name: 'availability',
           type: 'select',

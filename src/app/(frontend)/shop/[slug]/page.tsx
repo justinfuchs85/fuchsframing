@@ -5,7 +5,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import { payloadClient } from '@/lib/payload'
 import { imageDims, imageUrl, px } from '@/lib/media'
 import { Dim } from '../../components/Drawing'
-import { fmtSize, money, partNo, WOOD_TONES } from '@/lib/format'
+import { fmtSize, inches, money, partNo, WOOD_TONES } from '@/lib/format'
 import { FrameArt } from '../../components/FrameArt'
 import { AddToCart } from '../../components/AddToCart'
 import { ProductCard } from '../../components/ProductCard'
@@ -49,6 +49,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const wood = WOOD_TONES[p.wood]
   const ratio = p.collection === 'album' ? '1 / 1' : p.collection === 'float' ? '4 / 3' : '4 / 5'
   const server = process.env.NEXT_PUBLIC_SERVER_URL || ''
+  const ow = Number(p.outsideWidth) || 0
+  const oh = Number(p.outsideHeight) || 0
+  const pxDims = imageDims(images[0])
+  const dims = ow && oh ? { w: `${inches(ow)} in outside`, h: `${inches(oh)} in` } : pxDims ? { w: px(pxDims.w), h: px(pxDims.h) } : null
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -78,13 +82,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div className="pdp-gallery">
             {images.length ? (
               <>
-                <div className={`pdp-lead${imageDims(images[0]) ? ' has-dims' : ''}`}>
-                  {imageDims(images[0]) ? <Dim v>{px(imageDims(images[0])!.h)}</Dim> : null}
+                <div className={`pdp-lead${dims ? ' has-dims' : ''}`}>
+                  {dims ? <Dim v>{dims.h}</Dim> : null}
                   <div className="photo marked">
                     <span className="part-tag">{partNo(p.id)}</span>
                     <img src={imageUrl(images[0], 'large') || ''} alt={(typeof images[0] === 'object' && images[0]?.alt) || p.title} />
                   </div>
-                  {imageDims(images[0]) ? <Dim>{px(imageDims(images[0])!.w)}</Dim> : null}
+                  {dims ? <Dim>{dims.w}</Dim> : null}
                 </div>
                 {images.length > 1 ? (
                   <div className="pdp-thumbs">
@@ -114,6 +118,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <dl className="specs">
               <div><dt>Wood</dt><dd>{wood?.label}</dd></div>
               {p.size ? <div><dt>Opening</dt><dd>{fmtSize(p.size)}</dd></div> : null}
+              {ow && oh ? <div><dt>Outside</dt><dd>{inches(ow)} × {inches(oh)} in</dd></div> : null}
+              {Number(p.faceWidth) ? <div><dt>Face width</dt><dd>{inches(Number(p.faceWidth))} in</dd></div> : null}
               <div>
                 <dt>Availability</dt>
                 <dd>

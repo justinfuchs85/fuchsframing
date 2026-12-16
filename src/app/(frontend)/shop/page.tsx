@@ -14,30 +14,34 @@ export const revalidate = 60
 const GROUPS = [
   {
     name: 'Wood',
+    key: 'wood',
     items: [
-      { label: 'All', q: {} },
-      { label: 'Walnut', q: { wood: 'walnut' } },
-      { label: 'Cherry', q: { wood: 'cherry' } },
-      { label: 'Red Oak', q: { wood: 'oak' } },
-      { label: 'Maple', q: { wood: 'maple' } },
+      { label: 'Walnut', v: 'walnut' },
+      { label: 'Cherry', v: 'cherry' },
+      { label: 'Red Oak', v: 'oak' },
+      { label: 'Maple', v: 'maple' },
     ],
   },
   {
     name: 'Status',
+    key: 'avail',
     items: [
-      { label: 'Ready to ship', q: { avail: 'in-stock' } },
-      { label: 'Made to order', q: { avail: 'made-to-order' } },
+      { label: 'Ready to ship', v: 'in-stock' },
+      { label: 'Made to order', v: 'made-to-order' },
     ],
   },
   {
     name: 'Type',
+    key: 'type',
     items: [
-      { label: 'Float frames', q: { type: 'float' } },
-      { label: 'Album frames', q: { type: 'album' } },
-      { label: 'Irregular collection', q: { type: 'irregular' } },
+      { label: 'Picture frames', v: 'picture' },
+      { label: 'Float frames', v: 'float' },
+      { label: 'Album frames', v: 'album' },
+      { label: 'Irregular collection', v: 'irregular' },
     ],
   },
-]
+] as const
+const KEYS = ['wood', 'avail', 'type'] as const
 
 type SP = Promise<{ wood?: string; avail?: string; type?: string }>
 
@@ -51,8 +55,16 @@ export default async function Shop({ searchParams }: { searchParams: SP }) {
   const payload = await payloadClient()
   const { docs } = await payload.find({ collection: 'products', where, sort: 'sortOrder', limit: 100, depth: 1 })
 
-  const isActive = (q: Record<string, string>) =>
-    JSON.stringify(q) === JSON.stringify(Object.fromEntries(Object.entries(sp).filter(([k, v]) => v && ['wood', 'avail', 'type'].includes(k))))
+  // Each row is one choice; rows combine. A link sets (or clears) its own row and keeps the others.
+  const current = Object.fromEntries(KEYS.filter((k) => sp[k]).map((k) => [k, sp[k] as string]))
+  const hrefFor = (key: string, v?: string) => {
+    const next: Record<string, string> = { ...current }
+    if (v) next[key] = v
+    else delete next[key]
+    const qs = new URLSearchParams(next).toString()
+    return qs ? `/shop?${qs}` : '/shop'
+  }
+  const anyFilter = Object.keys(current).length > 0
 
   return (
     <div className="page-top">
@@ -69,11 +81,13 @@ export default async function Shop({ searchParams }: { searchParams: SP }) {
             <div className="filter-row" key={g.name}>
               <span className="filter-name">{g.name}</span>
               <div className="filter-opts">
+                <Link href={hrefFor(g.key)} className={!current[g.key] ? 'filter active' : 'filter'} aria-current={!current[g.key] ? 'true' : undefined} scroll={false}>
+                  Any
+                </Link>
                 {g.items.map((f) => {
-                  const qs = new URLSearchParams(f.q as Record<string, string>).toString()
-                  const on = isActive(f.q as any)
+                  const on = current[g.key] === f.v
                   return (
-                    <Link key={f.label} href={qs ? `/shop?${qs}` : '/shop'} className={on ? 'filter active' : 'filter'} aria-current={on ? 'page' : undefined} scroll={false}>
+                    <Link key={f.v} href={on ? hrefFor(g.key) : hrefFor(g.key, f.v)} className={on ? 'filter active' : 'filter'} aria-current={on ? 'true' : undefined} scroll={false}>
                       {f.label}
                     </Link>
                   )
@@ -81,6 +95,11 @@ export default async function Shop({ searchParams }: { searchParams: SP }) {
               </div>
             </div>
           ))}
+          {anyFilter ? (
+            <div className="filter-clear">
+              <Link href="/shop" className="text-link" scroll={false}>Clear filters</Link>
+            </div>
+          ) : null}
         </nav>
         {docs.length ? (
           <div className="product-grid">
@@ -92,7 +111,7 @@ export default async function Shop({ searchParams }: { searchParams: SP }) {
           </div>
         ) : (
           <div className="empty">
-            <p>Nothing on the shelf in that category right now.</p>
+            <p>Nothing on the rack matches all of those right now.</p>
             <p>
               I can build one for you. <Link href="/custom-framing" className="text-link">Request a custom frame</Link>
             </p>

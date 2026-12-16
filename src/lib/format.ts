@@ -22,3 +22,12 @@ export const fmtSize = (s?: string | null) => {
 }
 /** A stable part number for the shop-drawing labels. */
 export const partNo = (id: number | string) => `No. ${String(id).padStart(3, '0')}`
+
+/** 13.5 → "13½", rounded to the nearest eighth. */
+export const inches = (n: number) => {
+  const eighths = Math.round(n * 8)
+  const whole = Math.floor(eighths / 8)
+  const rest = eighths % 8
+  const frac = ['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞'][rest]
+  return whole ? `${whole}${frac}` : frac || '0'
+}

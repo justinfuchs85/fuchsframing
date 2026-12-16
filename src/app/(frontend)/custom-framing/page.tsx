@@ -14,8 +14,12 @@ const STEPS = [
   { t: 'Pick up or ship', b: 'Drop off and pick up in Grand Rapids, or I can ship a frame for you to fit at home.' },
 ]
 
-export default async function Custom({ searchParams }: { searchParams: Promise<{ product?: string }> }) {
-  const { product } = await searchParams
+export default async function Custom({ searchParams }: { searchParams: Promise<{ product?: string; w?: string; h?: string; face?: string }> }) {
+  const sp = await searchParams
+  const product = sp.product
+  // Sizes carried over from the homepage cut list. Only plain numbers get through.
+  const clean = (v?: string) => (v && /^\d{1,2}(\.\d{1,3})?$/.test(v) ? v : undefined)
+  const face = ['1', '1.5', '2'].includes(sp.face || '') ? (sp.face === '1.5' ? '1½' : sp.face) : undefined
   return (
     <div className="page-top">
       <div className="wrap custom-page">
@@ -39,7 +43,7 @@ export default async function Custom({ searchParams }: { searchParams: Promise<{
             <h2>Quote request</h2>
             <span>Measure the art, not the old frame</span>
           </div>
-          <QuoteForm product={product} />
+          <QuoteForm product={product} width={clean(sp.w)} height={clean(sp.h)} face={clean(sp.w) ? face : undefined} />
         </div>
       </div>
     </div>

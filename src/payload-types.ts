@@ -161,6 +161,15 @@ export interface Product {
    * Opening size, e.g. 8x10
    */
   size?: string | null;
+  /**
+   * Shown on the photo’s dimension lines
+   */
+  outsideWidth?: number | null;
+  outsideHeight?: number | null;
+  /**
+   * Width of the wood you see from the front
+   */
+  faceWidth?: number | null;
   availability?: ('in-stock' | 'made-to-order' | 'quote') | null;
   /**
    * Goes down automatically when someone buys one.
@@ -534,6 +543,9 @@ export interface ProductsSelect<T extends boolean = true> {
   wood?: T;
   collection?: T;
   size?: T;
+  outsideWidth?: T;
+  outsideHeight?: T;
+  faceWidth?: T;
   availability?: T;
   stock?: T;
   leadTime?: T;

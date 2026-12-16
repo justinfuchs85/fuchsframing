@@ -8,14 +8,19 @@ const RATIOS: Record<string, string> = { album: '1 / 1', float: '4 / 3', picture
 
 export function status(p: Product) {
   const soldOut = p.availability === 'in-stock' && (p.stock ?? 0) <= 0
-  const label = soldOut ? 'Sold out' : p.availability === 'made-to-order' ? 'Made to order' : p.availability === 'quote' ? 'Quote' : 'Ready to ship'
+  const label = soldOut ? 'Sold out' : p.availability === 'made-to-order' ? 'Made to order' : p.availability === 'quote' ? 'Made to measure' : 'Ready to ship'
   return { soldOut, label }
 }
 
 export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
   const src = imageUrl(p.images?.[0]?.image, 'card')
   const { soldOut, label } = status(p)
-  const size = p.size && !/custom/i.test(p.size) ? fmtSize(p.size) : 'Built to fit'
+  const woodLabel = WOOD_TONES[p.wood]?.label || ''
+  const hasSize = p.size && !/custom/i.test(p.size)
+  // Skip facts the title already states, e.g. "Rustic 11x14 Walnut Picture Frame".
+  const t = p.title.toLowerCase().replace(/\s/g, '')
+  const showWood = woodLabel && !t.includes(woodLabel.toLowerCase().replace(/\s|red/g, ''))
+  const showSize = !hasSize || !t.includes(p.size!.toLowerCase().replace(/\s/g, ''))
   return (
     <Link href={`/shop/${p.slug}`} className={`product-card${soldOut ? ' is-sold' : ''}`}>
       <div className="product-card-media">
@@ -24,18 +29,15 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
       </div>
       <div className="product-card-body">
         <h3>{p.title}</h3>
+        <p className="card-price">
+          {p.priceIsFrom ? <span className="from">from </span> : null}
+          {money(p.price)}
+          {p.compareAtPrice ? <s>{money(p.compareAtPrice)}</s> : null}
+        </p>
         <dl className="spec">
-          <div><dt>Wood</dt><dd>{WOOD_TONES[p.wood]?.label}</dd></div>
-          <div><dt>Opening</dt><dd>{size}</dd></div>
+          {showWood ? <div><dt>Wood</dt><dd>{woodLabel}</dd></div> : null}
+          {showSize ? <div><dt>Opening</dt><dd>{hasSize ? fmtSize(p.size) : 'Built to fit'}</dd></div> : null}
           <div><dt>Status</dt><dd>{label}</dd></div>
-          <div className="spec-price">
-            <dt>Price</dt>
-            <dd>
-              {p.priceIsFrom ? 'from ' : ''}
-              {money(p.price)}
-              {p.compareAtPrice ? <s className="muted"> {money(p.compareAtPrice)}</s> : null}
-            </dd>
-          </div>
         </dl>
       </div>
     </Link>

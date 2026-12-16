@@ -6,7 +6,7 @@ import { money } from '@/lib/format'
 import { FrameArt } from './components/FrameArt'
 import { ProductCard } from './components/ProductCard'
 import { Reveal } from './components/Reveal'
-import { CutListSheet, Elevation } from './components/CutList'
+import { CutListTool } from './components/CutList'
 
 export const revalidate = 60
 
@@ -136,13 +136,10 @@ export default async function Home() {
           <Reveal className="section-head">
             <div>
               <h2>Every frame starts as a cut list</h2>
-              <p className="lede">Four sticks, four splines and some glue. Here’s the list for an 11 × 14, worked out before a board touches the saw.</p>
+              <p className="lede">Put in your art’s size and the drawing and parts list redraw for it. It’s the same math I do before a board touches the saw.</p>
             </div>
           </Reveal>
-          <div className="cutlist-grid">
-            <Reveal><Elevation /></Reveal>
-            <Reveal delay={120}><CutListSheet /></Reveal>
-          </div>
+          <CutListTool />
         </div>
       </section>
 

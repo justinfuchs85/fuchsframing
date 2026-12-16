@@ -20,7 +20,7 @@ async function shrinkPhoto(fd: FormData) {
   }
 }
 
-export function QuoteForm({ product }: { product?: string }) {
+export function QuoteForm({ product, width, height, face }: { product?: string; width?: string; height?: string; face?: string }) {
   const [state, dispatch, pending] = useActionState<QuoteState, FormData>(submitQuote, {})
   const action = async (fd: FormData) => {
     await shrinkPhoto(fd)
@@ -61,11 +61,11 @@ export function QuoteForm({ product }: { product?: string }) {
       <div className="field-row">
         <label className="field">
           <span>Width (in)</span>
-          <input name="width" inputMode="decimal" placeholder="16" />
+          <input name="width" inputMode="decimal" placeholder="16" defaultValue={width} />
         </label>
         <label className="field">
           <span>Height (in)</span>
-          <input name="height" inputMode="decimal" placeholder="20" />
+          <input name="height" inputMode="decimal" placeholder="20" defaultValue={height} />
         </label>
         <label className="field">
           <span>Wood</span>
@@ -95,7 +95,7 @@ export function QuoteForm({ product }: { product?: string }) {
 
       <label className="field">
         <span>Anything else?</span>
-        <textarea name="message" rows={4} placeholder="Where it will hang, colors in the room, a deadline, a frame on the site you liked…" />
+        <textarea name="message" rows={4} placeholder="Where it will hang, colors in the room, a deadline, a frame on the site you liked…" defaultValue={face ? `From the cut list: ${face} in face width.` : undefined} />
       </label>
 
       <div className="field-row">
