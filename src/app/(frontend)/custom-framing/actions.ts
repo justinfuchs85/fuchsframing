@@ -3,7 +3,8 @@ import { payloadClient } from '@/lib/payload'
 
 export type QuoteState = { ok?: boolean; error?: string }
 
-const MAX_BYTES = 12 * 1024 * 1024
+const MAX_BYTES = 4 * 1024 * 1024 // Vercel rejects request bodies over 4.5 MB
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
 
 export async function submitQuote(_prev: QuoteState, form: FormData): Promise<QuoteState> {
   // Honeypot: real people never fill this hidden field.
@@ -20,12 +21,12 @@ export async function submitQuote(_prev: QuoteState, form: FormData): Promise<Qu
   let artworkPhoto: number | undefined
   const file = form.get('photo')
   if (file && typeof file === 'object' && 'arrayBuffer' in file && file.size > 0) {
-    if (file.size > MAX_BYTES) return { error: 'That photo is over 12 MB. A phone photo at normal size is plenty.' }
-    if (!file.type.startsWith('image/')) return { error: 'The photo needs to be an image file (JPG, PNG or HEIC).' }
+    if (file.size > MAX_BYTES) return { error: 'That photo is too large. Try a screenshot of it, or email it after you send the form.' }
+    if (!PHOTO_TYPES.includes(file.type)) return { error: 'The photo needs to be a JPG, PNG, WebP or HEIC image.' }
     const media = await payload.create({
       collection: 'media',
       data: { alt: `Artwork photo from ${name}` },
-      file: { data: Buffer.from(await file.arrayBuffer()), mimetype: file.type, name: file.name || 'artwork.jpg', size: file.size },
+      file: { data: Buffer.from(await file.arrayBuffer()), mimetype: file.type, name: `quote-${Date.now()}-${(file.name || 'artwork.jpg').replace(/[^a-zA-Z0-9._-]/g, '')}`, size: file.size },
     })
     artworkPhoto = media.id as number
   }

@@ -5,7 +5,8 @@ export const Media: CollectionConfig = {
   admin: { group: 'Admin' },
   access: { read: () => true },
   upload: {
-    mimeTypes: ['image/*'],
+    // No SVG: it can carry scripts.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'image/heic', 'image/heif'],
     imageSizes: [
       { name: 'thumb', width: 480 },
       { name: 'card', width: 900 },

@@ -2,8 +2,30 @@
 import { useActionState, useState } from 'react'
 import { submitQuote, type QuoteState } from './actions'
 
+/** Phone photos are often 3–8 MB; shrink to a 2400px JPEG so they fit under Vercel's 4.5 MB request limit. */
+async function shrinkPhoto(fd: FormData) {
+  const f = fd.get('photo')
+  if (!(f instanceof File) || f.size === 0 || f.size < 1_500_000) return
+  try {
+    const bmp = await createImageBitmap(f)
+    const scale = Math.min(1, 2400 / Math.max(bmp.width, bmp.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bmp.width * scale)
+    canvas.height = Math.round(bmp.height * scale)
+    canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.85))
+    if (blob) fd.set('photo', new File([blob], f.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }))
+  } catch {
+    // Browser can't decode it (e.g. HEIC outside Safari): send the original and let the server size-check it.
+  }
+}
+
 export function QuoteForm({ product }: { product?: string }) {
-  const [state, action, pending] = useActionState<QuoteState, FormData>(submitQuote, {})
+  const [state, dispatch, pending] = useActionState<QuoteState, FormData>(submitQuote, {})
+  const action = async (fd: FormData) => {
+    await shrinkPhoto(fd)
+    dispatch(fd)
+  }
   const [preview, setPreview] = useState<string | null>(null)
 
   if (state.ok)
@@ -62,7 +84,7 @@ export function QuoteForm({ product }: { product?: string }) {
         <input
           type="file"
           name="photo"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
           onChange={(e) => {
             const f = e.target.files?.[0]
             setPreview(f ? URL.createObjectURL(f) : null)
