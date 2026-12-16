@@ -70,6 +70,11 @@ export async function startCheckout(lines: Line[]): Promise<{ url?: string; erro
     phone_number_collection: { enabled: true },
     automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
     metadata: { kind: 'cart' },
+    payment_intent_data: {
+      // Readable summary in the Stripe dashboard's payment list and detail page.
+      description: `Shop order · ${line_items.map((li) => `${li.quantity}× ${li.price_data?.product_data?.name}`).join(', ')}`.slice(0, 1000),
+      metadata: { kind: 'cart', items: docs.map((d) => `${d.title} (#${d.id})`).join('; ').slice(0, 500) },
+    },
     // Stripe's minimum. Keeps abandoned checkouts from lingering for 24 hours,
     // which narrows the window for two people paying for the same frame.
     expires_at: Math.floor(Date.now() / 1000) + 31 * 60, // 30 is the minimum; 1 extra for clock drift

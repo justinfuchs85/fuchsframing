@@ -325,6 +325,10 @@ export interface QuoteRequest {
    */
   quoteTitle?: string | null;
   /**
+   * Shown under the title at checkout and on the receipt, e.g. "Black walnut, 1.5 in moulding, UV acrylic, ready by Jan 10." Changing it creates a new payment link.
+   */
+  quoteDetails?: string | null;
+  /**
    * Copy this into your reply to the customer.
    */
   paymentLink?: string | null;
@@ -575,6 +579,7 @@ export interface QuoteRequestsSelect<T extends boolean = true> {
   status?: T;
   quotedPrice?: T;
   quoteTitle?: T;
+  quoteDetails?: T;
   paymentLink?: T;
   stripePaymentLinkId?: T;
   name?: T;
