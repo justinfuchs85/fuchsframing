@@ -95,7 +95,7 @@ export function QuoteForm({ product, width, height, face }: { product?: string; 
 
       <label className="field">
         <span>Anything else?</span>
-        <textarea name="message" rows={4} placeholder="Where it will hang, colors in the room, a deadline, a frame on the site you liked…" defaultValue={face ? `From the cut list: ${face} in face width.` : undefined} />
+        <textarea name="message" rows={4} placeholder="Where it will hang, colors in the room, a deadline, a frame on the site you liked…" defaultValue={face ? `From the cut list: ${face}.` : undefined} />
       </label>
 
       <div className="field-row">

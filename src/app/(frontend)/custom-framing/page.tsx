@@ -14,12 +14,14 @@ const STEPS = [
   { t: 'Pick up or ship', b: 'Drop off and pick up in Grand Rapids, or I can ship a frame for you to fit at home.' },
 ]
 
-export default async function Custom({ searchParams }: { searchParams: Promise<{ product?: string; w?: string; h?: string; face?: string }> }) {
+export default async function Custom({ searchParams }: { searchParams: Promise<{ product?: string; w?: string; h?: string; face?: string; mat?: string }> }) {
   const sp = await searchParams
   const product = sp.product
   // Sizes carried over from the homepage cut list. Only plain numbers get through.
   const clean = (v?: string) => (v && /^\d{1,2}(\.\d{1,3})?$/.test(v) ? v : undefined)
-  const face = ['1', '1.5', '2'].includes(sp.face || '') ? (sp.face === '1.5' ? '1½' : sp.face) : undefined
+  const faceIn = ['1', '1.5', '2'].includes(sp.face || '') ? (sp.face === '1.5' ? '1½' : sp.face) : undefined
+  const matIn = ['2', '3'].includes(sp.mat || '') ? sp.mat : undefined
+  const face = faceIn ? `${faceIn} in face width${matIn ? `, ${matIn} in mat` : ', no mat'}` : undefined
   return (
     <div className="page-top">
       <div className="wrap custom-page">

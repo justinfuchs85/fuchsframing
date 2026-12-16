@@ -266,20 +266,51 @@ p { margin: 0 0 1em; }
 .cut-table tr.is-spline td { color: var(--accent); }
 .cut-table tr.is-spline td:nth-child(2)::after { content: ''; display: inline-block; width: 12px; height: 2.5px; background: var(--ember); margin-left: 8px; vertical-align: middle; transform: rotate(-45deg); }
 .sheet-foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
-.elevation { width: 100%; height: auto; display: block; max-height: 520px; }
-.cut-drawing { display: grid; place-items: center; min-height: 360px; }
+.cut-drawing { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.drawing { width: 100%; max-width: 440px; height: auto; flex: none; display: block; overflow: visible; }
+.drawing.drawing-section { max-width: 380px; margin-top: 8px; }
+.drawing text { font-family: var(--mono); font-size: 11px; fill: var(--ink-2); }
+.drawing .caption { font-size: 12px; fill: var(--ink); }
+.drawing .obj { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.drawing .obj.thin { stroke-width: 0.9; }
+.drawing .face { fill: #ede4d3; }
+.drawing .hidden { fill: none; stroke: var(--ink); stroke-opacity: 0.55; stroke-width: 0.8; stroke-dasharray: 5 3; }
+.drawing .key { fill: var(--ember); stroke: var(--ink); stroke-width: 0.8; }
+.drawing .mat rect { fill: #fffdf8; stroke: var(--ink); stroke-width: 0.8; }
+.drawing .mat .mat-win { fill: var(--card); }
+.drawing .mat .bevel { fill: none; stroke-opacity: 0.45; }
+.drawing .note text { fill: var(--ink-3); }
+.drawing .cutline line { stroke: var(--ink); stroke-width: 0.9; stroke-dasharray: 10 3 2 3; }
+.drawing .cutline path { stroke: var(--ink); stroke-width: 1.6; fill: none; }
+.drawing .cutline text { fill: var(--ink); font-weight: 600; paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.drawing .dimn line { stroke: var(--ink-2); stroke-width: 0.7; }
+.drawing .dimn .tick { stroke: var(--ink); stroke-width: 1.3; }
+.drawing .dimn text { fill: var(--ink); }
+.drawing .balloon line { stroke: var(--ink-2); stroke-width: 0.7; }
+.drawing .balloon circle { fill: var(--card); stroke: var(--ink); stroke-width: 0.9; }
+.drawing .balloon .dot { fill: var(--ink); stroke: none; }
+.drawing .balloon text { fill: var(--ink); }
+.drawing .cut { fill: url(#hatch); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: miter; }
+.drawing .hatch-line { stroke: var(--ink); stroke-width: 0.6; opacity: 0.55; }
+.drawing .layer { stroke: var(--ink); stroke-width: 0.7; }
+.drawing .glass { fill: #dde8ea; }
+.drawing .matl { fill: #fffdf8; }
+.drawing .art { fill: #cdbb9d; }
+.drawing .back { fill: #e4dac7; }
+.drawing .brk { fill: none; stroke: var(--ink); stroke-width: 0.9; }
+.drawing .leader polyline { fill: none; stroke: var(--ink-2); stroke-width: 0.7; }
+.drawing .leader .dot { fill: var(--ink); }
 .cut-empty { font-family: var(--mono); font-size: 13px; color: var(--ink-3); }
-.cut-inputs { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; margin: 0 0 18px; }
+.cut-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; align-items: end; margin: 0 0 18px; }
 .cut-inputs fieldset { border: 0; margin: 0; padding: 0; }
 .cut-inputs legend, .cut-inputs .field > span { font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; display: block; }
 .cut-inputs input { font-family: var(--mono); font-size: 15px; padding: 10px 12px; width: 100%; }
 .cut-inputs input[aria-invalid='true'] { border-color: #a1301b; }
-.seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-sm); overflow: hidden; background: var(--paper); }
-.seg button { border: 0; background: none; padding: 0 12px; min-height: 44px; font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+.seg { display: flex; border: 1px solid var(--line-2); border-radius: var(--r-sm); overflow: hidden; background: var(--paper); }
+.seg button { flex: 1; border: 0; background: none; padding: 0 10px; white-space: nowrap; min-height: 44px; font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
 .seg button + button { border-left: 1px solid var(--line-2); }
 .seg button.on { background: var(--ink); color: var(--paper); }
 .cut-cta { margin-top: 18px; }
-.elevation text { font-family: var(--mono); font-size: 11px; fill: var(--ink-3); }
 
 /* ---------- Home: woods as lumber stock ---------- */
 .wood-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 40px; }
@@ -464,7 +495,6 @@ p { margin: 0 0 1em; }
   .cut-table { font-size: 11.5px; }
   .cut-table .num { padding-right: 10px; }
   .cut-inputs fieldset { grid-column: 1 / -1; }
-  .cut-drawing { min-height: 0; }
   .filter-row { grid-template-columns: 56px 1fr; gap: 12px; }
   .filter-opts { gap: 6px 18px; }
   .hero-figure.has-dims, .pdp-lead.has-dims { grid-template-columns: 1fr; }
