@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { payloadClient } from '@/lib/payload'
-import { imageUrl } from '@/lib/media'
+import { imageDims, imageUrl, px } from '@/lib/media'
+import { Dim } from './components/Drawing'
 import { money } from '@/lib/format'
 import { FrameArt } from './components/FrameArt'
 import { ProductCard } from './components/ProductCard'
@@ -36,6 +37,7 @@ export default async function Home() {
     home?.intro ||
     'Walnut, cherry, red oak and maple, milled and mitered by hand in Grand Rapids. Pick one off the bench, or send me your art and I’ll build to fit.'
   const heroSrc = imageUrl(home?.heroImage, 'large')
+  const heroDims = heroSrc ? imageDims(home?.heroImage) : null
   const process = home?.process?.length ? home.process : DEFAULT_PROCESS
   const photoA = imageUrl(home?.process?.[0]?.image, 'card') || '/img/rough-lumber.jpg'
   const photoB = imageUrl(home?.process?.[1]?.image, 'card') || '/img/stack-splines.jpg'
@@ -53,7 +55,8 @@ export default async function Home() {
               <Link href="/custom-framing" className="btn btn-ghost">Get a custom quote</Link>
             </div>
           </Reveal>
-          <Reveal className="hero-figure" delay={120}>
+          <Reveal className={`hero-figure${heroDims ? ' has-dims' : ''}`} delay={120}>
+            {heroDims ? <Dim v>{px(heroDims.h)}</Dim> : null}
             <div className="hero-photo marked">
               {heroSrc ? (
                 <img src={heroSrc} alt="Mitered hardwood frame corners with contrasting splines" />
@@ -62,6 +65,7 @@ export default async function Home() {
               )}
               <span className="hero-callout"><i aria-hidden="true" />Splined miter, 45°</span>
             </div>
+            {heroDims ? <Dim>{px(heroDims.w)}</Dim> : null}
           </Reveal>
         </div>
       </section>

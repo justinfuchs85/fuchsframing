@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { payloadClient } from '@/lib/payload'
-import { imageUrl } from '@/lib/media'
+import { imageDims, imageUrl, px } from '@/lib/media'
+import { Dim } from '../../components/Drawing'
 import { fmtSize, money, partNo, WOOD_TONES } from '@/lib/format'
 import { FrameArt } from '../../components/FrameArt'
 import { AddToCart } from '../../components/AddToCart'
@@ -77,11 +78,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div className="pdp-gallery">
             {images.length ? (
               <>
-                <div className="pdp-lead">
+                <div className={`pdp-lead${imageDims(images[0]) ? ' has-dims' : ''}`}>
+                  {imageDims(images[0]) ? <Dim v>{px(imageDims(images[0])!.h)}</Dim> : null}
                   <div className="photo marked">
                     <span className="part-tag">{partNo(p.id)}</span>
                     <img src={imageUrl(images[0], 'large') || ''} alt={(typeof images[0] === 'object' && images[0]?.alt) || p.title} />
                   </div>
+                  {imageDims(images[0]) ? <Dim>{px(imageDims(images[0])!.w)}</Dim> : null}
                 </div>
                 {images.length > 1 ? (
                   <div className="pdp-thumbs">
