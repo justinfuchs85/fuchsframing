@@ -32,7 +32,19 @@ const nextConfig = {
   },
   // Keep old Squarespace URLs (and their search rankings) working.
   async redirects() {
+    // Old Squarespace category pages → the matching shop filter.
+    const categories = [
+      ['oak', '/shop?wood=oak'],
+      ['cherry', '/shop?wood=cherry'],
+      ['walnut', '/shop?wood=walnut'],
+      ['maple', '/shop?wood=maple'],
+      ['made-to-order', '/shop?avail=made-to-order'],
+      ['in-stock-frames', '/shop?avail=in-stock'],
+      ['irregular-collection', '/shop?type=irregular'],
+      ['8x10-frames', '/shop'],
+    ].map(([slug, destination]) => ({ source: `/shop/${slug}`, destination, permanent: true }))
     return [
+      ...categories,
       { source: '/shop/p/:slug', destination: '/shop/:slug', permanent: true },
       { source: '/custom-framing-grand-rapids', destination: '/custom-framing', permanent: true },
       { source: '/shop/:slug/p/:product', destination: '/shop/:product', permanent: true },

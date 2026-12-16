@@ -10,6 +10,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/shop`, priority: 0.9 },
     { url: `${base}/custom-framing`, priority: 0.9 },
     { url: `${base}/about`, priority: 0.5 },
+    { url: `${base}/shipping-returns`, priority: 0.3 },
+    { url: `${base}/privacy`, priority: 0.2 },
     ...docs.map((p) => ({ url: `${base}/shop/${p.slug}`, lastModified: p.updatedAt, priority: 0.7 })),
   ]
 }

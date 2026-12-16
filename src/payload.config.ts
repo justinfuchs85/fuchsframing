@@ -17,6 +17,7 @@ import { QuotePhotos } from './collections/QuotePhotos'
 import { Settings } from './globals/Settings'
 import { HomePage } from './globals/HomePage'
 import { AboutPage } from './globals/AboutPage'
+import { Policies } from './globals/Policies'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -40,7 +41,7 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
   },
   collections: [Products, Orders, QuoteRequests, QuotePhotos, Media, Users],
-  globals: [HomePage, AboutPage, Settings],
+  globals: [HomePage, AboutPage, Policies, Settings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },

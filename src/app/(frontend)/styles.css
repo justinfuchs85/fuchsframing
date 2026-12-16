@@ -259,6 +259,8 @@ p { margin: 0 0 1em; }
 .wood-note p { margin: 0; font-size: 0.9rem; color: var(--ink-2); }
 .prose { margin-top: 28px; }
 .prose p { color: var(--ink-2); }
+.prose h2 { margin-top: 40px; font-size: clamp(1.25rem, 2vw, 1.5rem); }
+.prose h2:first-child { margin-top: 0; }
 
 /* Cart */
 .cart-lines { list-style: none; padding: 0; margin: 32px 0; border-top: 1px solid var(--line); }

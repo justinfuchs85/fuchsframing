@@ -98,11 +98,13 @@ export interface Config {
   globals: {
     'home-page': HomePage;
     'about-page': AboutPage;
+    policies: Policy;
     settings: Setting;
   };
   globalsSelect: {
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
+    policies: PoliciesSelect<false> | PoliciesSelect<true>;
     settings: SettingsSelect<false> | SettingsSelect<true>;
   };
   locale: null;
@@ -793,6 +795,23 @@ export interface AboutPage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "policies".
+ */
+export interface Policy {
+  id: number;
+  /**
+   * A blank line starts a new paragraph. Start a line with "## " to make it a heading.
+   */
+  shippingReturns?: string | null;
+  /**
+   * A blank line starts a new paragraph. Start a line with "## " to make it a heading.
+   */
+  privacy?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settings".
  */
 export interface Setting {
@@ -853,6 +872,17 @@ export interface AboutPageSelect<T extends boolean = true> {
   headline?: T;
   photo?: T;
   body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "policies_select".
+ */
+export interface PoliciesSelect<T extends boolean = true> {
+  shippingReturns?: T;
+  privacy?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

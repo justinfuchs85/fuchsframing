@@ -2,6 +2,7 @@ import type Stripe from 'stripe'
 import { payloadClient } from '@/lib/payload'
 import { getStripe } from '@/lib/stripe'
 import { money } from '@/lib/format'
+import { sql } from '@payloadcms/db-postgres'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -61,8 +62,19 @@ export async function POST(req: Request) {
     ? [ship.name, addr.line1, addr.line2, `${addr.city}, ${addr.state} ${addr.postal_code}`].filter(Boolean).join('\n')
     : ''
 
-  const count = await payload.count({ collection: 'orders' })
-  const orderNumber = `FF-${String(1001 + count.totalDocs)}`
+  // Sequence-based, so simultaneous orders can't collide and numbers never repeat.
+  const seq = await (payload.db as any).drizzle.execute(sql`select nextval('fuchsframing.order_number_seq') as n`)
+  const orderNumber = `FF-${seq.rows[0].n}`
+
+  // One-of-a-kind frames: stock is checked when checkout starts but not held,
+  // so two people can pay for the last one. Flag it instead of failing silently.
+  const oversold: string[] = []
+  for (const it of items) {
+    if (!it.product) continue
+    const p = await payload.findByID({ collection: 'products', id: it.product, depth: 0 }).catch(() => null)
+    if (p && p.availability === 'in-stock' && (p.stock ?? 0) < it.quantity) oversold.push(p.title)
+  }
+  if (oversold.length) payload.logger.warn(`Order ${orderNumber} oversold: ${oversold.join(', ')}`)
 
   const order = await payload.create({
     collection: 'orders',
@@ -83,6 +95,9 @@ export async function POST(req: Request) {
       quote: quoteId ? Number(quoteId) || (quoteId as any) : undefined,
       stripeSessionId: session.id,
       stripePaymentIntent: typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id,
+      notes: oversold.length
+        ? `OVERSOLD: ${oversold.join(', ')} was already sold when this payment came in. Refund it in Stripe or offer to build another.`
+        : undefined,
     },
   })
 
@@ -103,13 +118,14 @@ export async function POST(req: Request) {
     await payload
       .sendEmail({
         to: process.env.NOTIFY_EMAIL,
-        subject: `New order ${orderNumber}: ${money(order.total)}${pickup ? ' (pickup)' : ''}`,
+        subject: `${oversold.length ? 'OVERSOLD ' : ''}New order ${orderNumber}: ${money(order.total)}${pickup ? ' (pickup)' : ''}`,
         text: [
           `${order.customerName} <${order.email}>`,
           '',
           ...items.map((i) => `${i.quantity} × ${i.title} @ ${money(i.unitPrice)}`),
           '',
           `Total: ${money(order.total)}`,
+          ...(oversold.length ? ['', `OVERSOLD: ${oversold.join(', ')} was already sold. Refund in Stripe or offer to build another.`] : []),
           pickup ? 'Local pickup' : `Ship to:\n${address}`,
           '',
           `${process.env.NEXT_PUBLIC_SERVER_URL}/admin/collections/orders/${order.id}`,

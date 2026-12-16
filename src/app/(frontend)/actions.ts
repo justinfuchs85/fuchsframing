@@ -70,6 +70,9 @@ export async function startCheckout(lines: Line[]): Promise<{ url?: string; erro
     phone_number_collection: { enabled: true },
     automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
     metadata: { kind: 'cart' },
+    // Stripe's minimum. Keeps abandoned checkouts from lingering for 24 hours,
+    // which narrows the window for two people paying for the same frame.
+    expires_at: Math.floor(Date.now() / 1000) + 31 * 60, // 30 is the minimum; 1 extra for clock drift
     success_url: `${base}/thanks?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${base}/cart`,
   })

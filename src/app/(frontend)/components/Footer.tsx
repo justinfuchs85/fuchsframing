@@ -14,6 +14,8 @@ export function Footer({ email, instagram }: { email?: string | null; instagram?
           <Link href="/custom-framing">Custom framing</Link>
           <Link href="/about">About</Link>
           <Link href="/cart">Cart</Link>
+          <Link href="/shipping-returns">Shipping &amp; returns</Link>
+          <Link href="/privacy">Privacy</Link>
         </nav>
         <div>
           {email ? <a href={`mailto:${email}`}>{email}</a> : null}

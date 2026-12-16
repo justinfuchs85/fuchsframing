@@ -57,7 +57,7 @@ export function CartView() {
         <button className="btn btn-block" onClick={checkout} disabled={pending}>
           {pending ? 'Opening secure checkout…' : 'Check out'}
         </button>
-        <p className="small muted center">Payments are handled by Stripe.</p>
+        <p className="small muted center">Payments are handled by Stripe. <Link href="/shipping-returns">Shipping &amp; returns</Link></p>
       </div>
     </div>
   )
