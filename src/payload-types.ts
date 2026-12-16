@@ -308,7 +308,7 @@ export interface Order {
   createdAt: string;
 }
 /**
- * Requests from the Custom Framing form. To quote one: fill in the Your quote section, set status to "Quoted" and save. Then send the customer the review link.
+ * Requests from the Custom Framing form, plus quotes you write up yourself (Create New). To quote one: fill in the Your quote section, set status to "Quoted" and save. Then send the customer the review link.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "quote-requests".

@@ -79,7 +79,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {images.length ? (
               <>
                 <div className="pdp-lead">
-                  <Dim v>{wood?.label}</Dim>
                   <div className="photo marked">
                     <span className="part-tag">{partNo(p.id)}</span>
                     <img src={imageUrl(images[0], 'large') || ''} alt={(typeof images[0] === 'object' && images[0]?.alt) || p.title} />
