@@ -24,7 +24,7 @@ export async function submitQuote(_prev: QuoteState, form: FormData): Promise<Qu
     if (file.size > MAX_BYTES) return { error: 'That photo is too large. Try a screenshot of it, or email it after you send the form.' }
     if (!PHOTO_TYPES.includes(file.type)) return { error: 'The photo needs to be a JPG, PNG, WebP or HEIC image.' }
     const media = await payload.create({
-      collection: 'media',
+      collection: 'quote-photos',
       data: { alt: `Artwork photo from ${name}` },
       file: { data: Buffer.from(await file.arrayBuffer()), mimetype: file.type, name: `quote-${Date.now()}-${(file.name || 'artwork.jpg').replace(/[^a-zA-Z0-9._-]/g, '')}`, size: file.size },
     })

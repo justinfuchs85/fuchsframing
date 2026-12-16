@@ -13,6 +13,7 @@ import { Media } from './collections/Media'
 import { Products } from './collections/Products'
 import { Orders } from './collections/Orders'
 import { QuoteRequests } from './collections/QuoteRequests'
+import { QuotePhotos } from './collections/QuotePhotos'
 import { Settings } from './globals/Settings'
 import { HomePage } from './globals/HomePage'
 import { AboutPage } from './globals/AboutPage'
@@ -21,6 +22,15 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 const useS3 = Boolean(process.env.S3_BUCKET && process.env.S3_ACCESS_KEY_ID)
+const s3Config = {
+  endpoint: process.env.S3_ENDPOINT,
+  region: process.env.S3_REGION || 'us-east-2',
+  forcePathStyle: true,
+  credentials: {
+    accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+  },
+}
 
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
@@ -29,7 +39,7 @@ export default buildConfig({
     meta: { titleSuffix: ' · Fuchs Framing' },
     importMap: { baseDir: path.resolve(dirname) },
   },
-  collections: [Products, Orders, QuoteRequests, Media, Users],
+  collections: [Products, Orders, QuoteRequests, QuotePhotos, Media, Users],
   globals: [HomePage, AboutPage, Settings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
@@ -60,6 +70,7 @@ export default buildConfig({
       })
     : undefined,
   plugins: [
+    // Public bucket: product and site photos, linked straight from the CDN.
     s3Storage({
       enabled: useS3,
       collections: {
@@ -72,15 +83,15 @@ export default buildConfig({
           : true,
       },
       bucket: process.env.S3_BUCKET || '',
-      config: {
-        endpoint: process.env.S3_ENDPOINT,
-        region: process.env.S3_REGION || 'us-east-2',
-        forcePathStyle: true,
-        credentials: {
-          accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
-          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
-        },
-      },
+      config: s3Config,
+    }),
+    // Private bucket: customers' artwork photos. Payload streams them only to
+    // logged-in admins (access control stays on), so there is no public URL.
+    s3Storage({
+      enabled: useS3,
+      collections: { 'quote-photos': true },
+      bucket: process.env.S3_PRIVATE_BUCKET || 'fuchsframing-private',
+      config: s3Config,
     }),
   ],
 })

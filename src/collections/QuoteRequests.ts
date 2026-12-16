@@ -114,7 +114,7 @@ export const QuoteRequests: CollectionConfig = {
     { name: 'neededBy', type: 'text' },
     { name: 'pickup', type: 'checkbox', label: 'Local pickup in Grand Rapids' },
     { name: 'message', type: 'textarea' },
-    { name: 'artworkPhoto', type: 'upload', relationTo: 'media' },
+    { name: 'artworkPhoto', type: 'upload', relationTo: 'quote-photos' },
     { name: 'privateNotes', type: 'textarea', admin: { description: 'Only you see this' } },
   ],
 }
