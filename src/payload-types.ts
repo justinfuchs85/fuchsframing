@@ -308,7 +308,7 @@ export interface Order {
   createdAt: string;
 }
 /**
- * Requests from the Custom Framing form. To quote one: enter a price, set status to "Quoted" and save. A Stripe payment link is created for you to send.
+ * Requests from the Custom Framing form. To quote one: fill in the Your quote section, set status to "Quoted" and save. Then send the customer the review link.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "quote-requests".
@@ -321,18 +321,36 @@ export interface QuoteRequest {
    */
   quotedPrice?: number | null;
   /**
-   * What the customer sees at checkout, e.g. "Walnut float frame, 24x36"
+   * Shows the customer every detail of the quote with a button to pay. Send this instead of the Stripe link.
+   */
+  reviewUrl?: string | null;
+  /**
+   * Headline on the review page and at checkout, e.g. "Walnut float frame, 24x36"
    */
   quoteTitle?: string | null;
+  frameType?: ('picture' | 'float' | 'album' | 'shadowbox' | 'other') | null;
   /**
-   * Shown under the title at checkout and on the receipt, e.g. "Black walnut, 1.5 in moulding, UV acrylic, ready by Jan 10." Changing it creates a new payment link.
+   * Starts as the size they sent. Width x height, inches
+   */
+  finalSize?: string | null;
+  /**
+   * Starts as the wood they picked
+   */
+  quotedWood?: ('walnut' | 'cherry' | 'oak' | 'maple' | 'other') | null;
+  /**
+   * When it ships, or is ready for pickup
+   */
+  readyBy?: string | null;
+  /**
+   * Anything else they should confirm, e.g. "1.5 in moulding, UV acrylic, wire hanger."
    */
   quoteDetails?: string | null;
   /**
-   * Copy this into your reply to the customer.
+   * Direct Stripe link. The review link above is better to send.
    */
   paymentLink?: string | null;
   stripePaymentLinkId?: string | null;
+  reviewToken?: string | null;
   name: string;
   email: string;
   phone?: string | null;
@@ -578,10 +596,16 @@ export interface OrdersSelect<T extends boolean = true> {
 export interface QuoteRequestsSelect<T extends boolean = true> {
   status?: T;
   quotedPrice?: T;
+  reviewUrl?: T;
   quoteTitle?: T;
+  frameType?: T;
+  finalSize?: T;
+  quotedWood?: T;
+  readyBy?: T;
   quoteDetails?: T;
   paymentLink?: T;
   stripePaymentLinkId?: T;
+  reviewToken?: T;
   name?: T;
   email?: T;
   phone?: T;
