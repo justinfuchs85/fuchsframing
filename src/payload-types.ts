@@ -352,7 +352,10 @@ export interface QuoteRequest {
   stripePaymentLinkId?: string | null;
   reviewToken?: string | null;
   name: string;
-  email: string;
+  /**
+   * Optional for quotes you write up yourself
+   */
+  email?: string | null;
   phone?: string | null;
   artworkType?: ('print' | 'canvas' | 'paper' | 'object' | 'unsure') | null;
   /**

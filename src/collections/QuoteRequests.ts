@@ -18,18 +18,19 @@ export const QuoteRequests: CollectionConfig = {
     defaultColumns: ['name', 'artworkSize', 'woodPreference', 'status', 'quotedPrice', 'createdAt'],
     group: 'Shop',
     description:
-      'Requests from the Custom Framing form. To quote one: fill in the Your quote section, set status to "Quoted" and save. Then send the customer the review link.',
+      'Requests from the Custom Framing form, plus quotes you write up yourself (Create New). To quote one: fill in the Your quote section, set status to "Quoted" and save. Then send the customer the review link.',
   },
   access: {
+    // Logged-in admins can write up a quote themselves (e.g. met someone in person).
     // The public form creates these through a server action (local API), not REST.
-    create: () => false,
+    create: ({ req }) => Boolean(req.user),
     read: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
     delete: ({ req }) => Boolean(req.user),
   },
   hooks: {
     beforeChange: [
-      async ({ data, originalDoc }) => {
+      async ({ data, originalDoc, operation }) => {
         // Every quote gets an unguessable review link the customer can open without an account.
         if (!data.reviewToken && !originalDoc?.reviewToken) data.reviewToken = crypto.randomBytes(18).toString('base64url')
         const token = data.reviewToken || originalDoc?.reviewToken
@@ -41,36 +42,42 @@ export const QuoteRequests: CollectionConfig = {
           if (!data.quotedWood && data.woodPreference && data.woodPreference !== 'help') data.quotedWood = data.woodPreference
         }
 
-        const changed = (k: string) => (data[k] ?? null) !== (originalDoc?.[k] ?? null)
+        // A brand-new quote has no ID yet, and the payment link needs one to mark the
+        // quote paid. The afterChange hook below makes the link right after the first save.
+        if (operation === 'create') return data
+
+        // Saves can carry only some fields (e.g. a status change), so read the whole quote.
+        const q: Record<string, any> = { ...(originalDoc ?? {}), ...data }
+        const changed = (k: string) => (q[k] ?? null) !== (originalDoc?.[k] ?? null)
         const needsLink =
-          data.status === 'quoted' && data.quotedPrice && data.quotedPrice > 0 &&
-          (!data.paymentLink || QUOTE_FIELDS.some(changed))
+          q.status === 'quoted' && q.quotedPrice && q.quotedPrice > 0 &&
+          (!q.paymentLink || QUOTE_FIELDS.some(changed))
         if (!needsLink) return data
 
         const stripe = getStripe()
         if (!stripe) return data
 
         const id = String(originalDoc?.id ?? '')
-        const name = data.quoteTitle || `Custom frame for ${data.name}`
-        const summary = quoteSummaryText(data)
-        const woodLabel = WOODS.find((w) => w.value === (data.quotedWood || data.woodPreference))?.label
+        const name = q.quoteTitle || `Custom frame for ${q.name}`
+        const summary = quoteSummaryText(q)
+        const woodLabel = WOODS.find((w) => w.value === (q.quotedWood || q.woodPreference))?.label
         // Stripe metadata values max out at 500 characters.
         const clip = (v: unknown) => (v == null || v === '' ? undefined : String(v).slice(0, 500))
         const metadata = Object.fromEntries(
           Object.entries({
             quoteId: id,
-            customer: data.name,
-            email: data.email,
-            phone: data.phone,
-            frameType: FRAME_TYPES.find((f) => f.value === data.frameType)?.label,
-            size: data.finalSize || data.artworkSize,
+            customer: q.name,
+            email: q.email,
+            phone: q.phone,
+            frameType: FRAME_TYPES.find((f) => f.value === q.frameType)?.label,
+            size: q.finalSize || q.artworkSize,
             wood: woodLabel,
-            artworkType: ARTWORK_TYPES.find((a) => a.value === data.artworkType)?.label,
-            requestedBy: data.neededBy,
-            readyBy: data.readyBy ? String(data.readyBy).slice(0, 10) : undefined,
-            delivery: data.pickup ? 'Local pickup' : 'Ship',
-            customerNotes: data.message,
-            yourDetails: data.quoteDetails,
+            artworkType: ARTWORK_TYPES.find((a) => a.value === q.artworkType)?.label,
+            requestedBy: q.neededBy,
+            readyBy: q.readyBy ? String(q.readyBy).slice(0, 10) : undefined,
+            delivery: q.pickup ? 'Local pickup' : 'Ship',
+            customerNotes: q.message,
+            yourDetails: q.quoteDetails,
             admin: id ? `${siteUrl()}/admin/collections/quote-requests/${id}` : undefined,
           }).map(([k, v]) => [k, clip(v)]).filter(([, v]) => v),
         ) as Record<string, string>
@@ -83,7 +90,7 @@ export const QuoteRequests: CollectionConfig = {
         })
         const price = await stripe.prices.create({
           currency: 'usd',
-          unit_amount: Math.round(data.quotedPrice * 100),
+          unit_amount: Math.round(q.quotedPrice * 100),
           product: product.id,
         })
         const link = await stripe.paymentLinks.create({
@@ -91,7 +98,7 @@ export const QuoteRequests: CollectionConfig = {
           metadata: { quoteId: id },
           payment_intent_data: {
             // Shows as the payment's description in the Stripe dashboard.
-            description: [`Quote #${id}`, data.name, name].filter(Boolean).join(' · ').slice(0, 1000),
+            description: [`Quote #${id}`, q.name, name].filter(Boolean).join(' · ').slice(0, 1000),
             metadata,
           },
           // Shown right above the Pay button, for anyone who opens the Stripe link directly.
@@ -100,7 +107,7 @@ export const QuoteRequests: CollectionConfig = {
               message: `Please check before paying. ${summary}`.slice(0, 1200),
             },
           },
-          ...(data.pickup ? {} : { shipping_address_collection: { allowed_countries: ['US'] } }),
+          ...(q.pickup ? {} : { shipping_address_collection: { allowed_countries: ['US'] } }),
           phone_number_collection: { enabled: true },
           automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
           after_completion: {
@@ -113,6 +120,22 @@ export const QuoteRequests: CollectionConfig = {
           await stripe.paymentLinks.update(originalDoc.stripePaymentLinkId, { active: false }).catch(() => {})
         }
         return { ...data, paymentLink: link.url, stripePaymentLinkId: link.id }
+      },
+    ],
+    afterChange: [
+      async ({ doc, operation, req }) => {
+        // Quote written up in the admin and saved straight as "Quoted": now that it has
+        // an ID, re-save it so beforeChange creates the payment link.
+        if (operation !== 'create' || doc.status !== 'quoted' || !doc.quotedPrice || doc.paymentLink) return doc
+        if (req.context?.quoteLinkPass) return doc
+        await req.payload.update({
+          collection: 'quote-requests',
+          id: doc.id,
+          data: { status: 'quoted' },
+          req,
+          context: { quoteLinkPass: true },
+        })
+        return doc
       },
     ],
   },
@@ -183,13 +206,13 @@ export const QuoteRequests: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: 'What they asked for',
+      label: 'What they asked for (from the form, or fill in yourself)',
       fields: [
         {
           type: 'row',
           fields: [
             { name: 'name', type: 'text', required: true },
-            { name: 'email', type: 'email', required: true },
+            { name: 'email', type: 'email', admin: { description: 'Optional for quotes you write up yourself' } },
             { name: 'phone', type: 'text' },
           ],
         },

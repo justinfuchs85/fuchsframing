@@ -5,6 +5,7 @@ import * as migration_20261216_173933_policies from './20261216_173933_policies'
 import * as migration_20261216_174500_order_number_seq from './20261216_174500_order_number_seq';
 import * as migration_20261216_184040_quote_details from './20261216_184040_quote_details';
 import * as migration_20261216_190456_quote_review from './20261216_190456_quote_review';
+import * as migration_20261216_192021_optional_quote_email from './20261216_192021_optional_quote_email';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261216_190456_quote_review.up,
     down: migration_20261216_190456_quote_review.down,
-    name: '20261216_190456_quote_review'
+    name: '20261216_190456_quote_review',
+  },
+  {
+    up: migration_20261216_192021_optional_quote_email.up,
+    down: migration_20261216_192021_optional_quote_email.down,
+    name: '20261216_192021_optional_quote_email'
   },
 ];
