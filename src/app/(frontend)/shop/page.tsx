@@ -11,18 +11,33 @@ export const metadata: Metadata = {
 }
 export const revalidate = 60
 
-const FILTERS = [
-  { label: 'All', q: {} },
-  { label: 'Walnut', q: { wood: 'walnut' } },
-  { label: 'Cherry', q: { wood: 'cherry' } },
-  { label: 'Red Oak', q: { wood: 'oak' } },
-  { label: 'Maple', q: { wood: 'maple' } },
-  { label: 'Ready to ship', q: { avail: 'in-stock' } },
-  { label: 'Made to order', q: { avail: 'made-to-order' } },
-  { label: 'Float frames', q: { type: 'float' } },
-  { label: 'Album frames', q: { type: 'album' } },
-  { label: 'Irregular collection', q: { type: 'irregular' } },
-] as const
+const GROUPS = [
+  {
+    name: 'Wood',
+    items: [
+      { label: 'All', q: {} },
+      { label: 'Walnut', q: { wood: 'walnut' } },
+      { label: 'Cherry', q: { wood: 'cherry' } },
+      { label: 'Red Oak', q: { wood: 'oak' } },
+      { label: 'Maple', q: { wood: 'maple' } },
+    ],
+  },
+  {
+    name: 'Status',
+    items: [
+      { label: 'Ready to ship', q: { avail: 'in-stock' } },
+      { label: 'Made to order', q: { avail: 'made-to-order' } },
+    ],
+  },
+  {
+    name: 'Type',
+    items: [
+      { label: 'Float frames', q: { type: 'float' } },
+      { label: 'Album frames', q: { type: 'album' } },
+      { label: 'Irregular collection', q: { type: 'irregular' } },
+    ],
+  },
+]
 
 type SP = Promise<{ wood?: string; avail?: string; type?: string }>
 
@@ -50,14 +65,22 @@ export default async function Shop({ searchParams }: { searchParams: SP }) {
           <span className="count">{String(docs.length).padStart(2, '0')} {docs.length === 1 ? 'piece' : 'pieces'} on the rack</span>
         </Reveal>
         <nav className="filters" aria-label="Filter products">
-          {FILTERS.map((f) => {
-            const qs = new URLSearchParams(f.q as Record<string, string>).toString()
-            return (
-              <Link key={f.label} href={qs ? `/shop?${qs}` : '/shop'} className={isActive(f.q as any) ? 'chip active' : 'chip'} scroll={false}>
-                {f.label}
-              </Link>
-            )
-          })}
+          {GROUPS.map((g) => (
+            <div className="filter-row" key={g.name}>
+              <span className="filter-name">{g.name}</span>
+              <div className="filter-opts">
+                {g.items.map((f) => {
+                  const qs = new URLSearchParams(f.q as Record<string, string>).toString()
+                  const on = isActive(f.q as any)
+                  return (
+                    <Link key={f.label} href={qs ? `/shop?${qs}` : '/shop'} className={on ? 'filter active' : 'filter'} aria-current={on ? 'page' : undefined} scroll={false}>
+                      {f.label}
+                    </Link>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
         {docs.length ? (
           <div className="product-grid">
