@@ -1,0 +1,7 @@
+Wood textures: Poly Haven photoscans (polyhaven.com), via Wikimedia Commons. CC0 (public domain).
+  walnut  American walnut veneer (diffuse)
+  cherry  Cherry veneer (diffuse)
+  oak     Red oak veneer (diffuse)
+  maple   White maple veneer (diffuse)
+Scanning: Charlotte Baglioni. Processing: Rico Cilliers, Dimitrios Savva, Jenelle van Heerden.
+Downscaled and color-graded by Fuchs Framing to approximate an oil finish.

@@ -20,7 +20,7 @@ async function shrinkPhoto(fd: FormData) {
   }
 }
 
-export function QuoteForm({ product, width, height, face }: { product?: string; width?: string; height?: string; face?: string }) {
+export function QuoteForm({ product, width, height, face, wood }: { product?: string; width?: string; height?: string; face?: string; wood?: string }) {
   const [state, dispatch, pending] = useActionState<QuoteState, FormData>(submitQuote, {})
   const action = async (fd: FormData) => {
     await shrinkPhoto(fd)
@@ -69,7 +69,7 @@ export function QuoteForm({ product, width, height, face }: { product?: string; 
         </label>
         <label className="field">
           <span>Wood</span>
-          <select name="wood" defaultValue="help">
+          <select name="wood" defaultValue={wood || 'help'}>
             <option value="help">Help me choose</option>
             <option value="walnut">Walnut</option>
             <option value="cherry">Cherry</option>

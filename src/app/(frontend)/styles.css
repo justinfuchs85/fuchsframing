@@ -274,8 +274,8 @@ p { margin: 0 0 1em; }
 .drawing .obj { fill: none; stroke: var(--ink); stroke-width: 1.4; }
 .drawing .obj.thin { stroke-width: 0.9; }
 .drawing .face { fill: #ede4d3; }
-.drawing .hidden { fill: none; stroke: var(--ink); stroke-opacity: 0.55; stroke-width: 0.8; stroke-dasharray: 5 3; }
-.drawing .key { fill: var(--ember); stroke: var(--ink); stroke-width: 0.8; }
+.drawing .hidden { fill: none; stroke: #fff; stroke-opacity: 0.7; stroke-width: 0.8; stroke-dasharray: 5 3; }
+.drawing .key { stroke: var(--ink); stroke-width: 0.8; }
 .drawing .mat rect { fill: #fffdf8; stroke: var(--ink); stroke-width: 0.8; }
 .drawing .mat .mat-win { fill: var(--card); }
 .drawing .mat .bevel { fill: none; stroke-opacity: 0.45; }
@@ -310,6 +310,12 @@ p { margin: 0 0 1em; }
 .seg button { flex: 1; border: 0; background: none; padding: 0 10px; white-space: nowrap; min-height: 44px; font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
 .seg button + button { border-left: 1px solid var(--line-2); }
 .seg button.on { background: var(--ink); color: var(--paper); }
+.wood-pick { grid-column: 1 / -1; }
+.wood-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.wood-opts button { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 6px 6px 8px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--paper); font-size: 0.85rem; font-weight: 500; color: var(--ink-2); text-align: left; transition: border-color 180ms, box-shadow 180ms; }
+.wood-opts button:hover { border-color: var(--ink); }
+.wood-opts button.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); font-weight: 600; }
+.chip-wood { display: block; height: 30px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
 .cut-cta { margin-top: 18px; }
 
 /* ---------- Home: woods as lumber stock ---------- */
@@ -317,20 +323,20 @@ p { margin: 0 0 1em; }
 .wood-card a { display: block; }
 .wood-card h3 { margin: 14px 0 6px; }
 .wood-card p { color: var(--ink-2); font-size: 0.93rem; margin: 0; }
-.board { position: relative; aspect-ratio: 5 / 2; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1), 0 10px 20px -14px rgba(27,34,50,0.5); transition: transform 180ms var(--ease); }
+.board { position: relative; aspect-ratio: 5 / 2; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.18), 0 10px 20px -14px rgba(27,34,50,0.5); transition: transform 180ms var(--ease); }
 .board::after { content: attr(data-stock); position: absolute; right: 8px; bottom: 7px; font-family: var(--mono); font-size: 11px; line-height: 1; padding: 4px 6px; border-radius: 4px; background: rgba(247, 243, 236, 0.9); color: var(--ink); }
 .wood-card a:hover .board { transform: translateY(-3px); }
-.swatch-walnut, .swatch-cherry, .swatch-oak, .swatch-maple, .swatch-other {
+/* Real wood: CC0 photoscans (Poly Haven via Wikimedia Commons), graded to an oil finish. */
+.swatch-walnut, .swatch-cherry, .swatch-oak, .swatch-maple { background-color: var(--wood); background-size: cover; background-position: center; }
+.swatch-walnut { --wood: #5c3c29; background-image: url('/wood/walnut-sm.jpg'); }
+.swatch-cherry { --wood: #b26e46; background-image: url('/wood/cherry-sm.jpg'); }
+.swatch-oak { --wood: #b88256; background-image: url('/wood/oak-sm.jpg'); }
+.swatch-maple { --wood: #e0be92; background-image: url('/wood/maple-sm.jpg'); }
+.swatch-other {
   background:
     repeating-linear-gradient(178deg, rgba(0,0,0,0.08) 0 1px, transparent 1px 5px, rgba(255,255,255,0.06) 5px 6px, transparent 6px 11px),
-    radial-gradient(ellipse 60% 12% at 40% 55%, rgba(0,0,0,0.12), transparent),
-    linear-gradient(175deg, var(--l), var(--m) 50%, var(--d));
+    linear-gradient(175deg, #bfa07c, #94744f 50%, #62492f);
 }
-.swatch-walnut { --l: #8a6248; --m: #5e3f2c; --d: #3b271b; }
-.swatch-cherry { --l: #c27a53; --m: #9b5434; --d: #6b3620; }
-.swatch-oak { --l: #d8b07f; --m: #b88a58; --d: #8a6239; }
-.swatch-maple { --l: #efdcbc; --m: #dcc297; --d: #b89b6c; }
-.swatch-other { --l: #bfa07c; --m: #94744f; --d: #62492f; }
 .swatch { border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); }
 
 /* ---------- Work order (dark CTA + quote page) ---------- */

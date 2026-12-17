@@ -14,7 +14,7 @@ const STEPS = [
   { t: 'Pick up or ship', b: 'Drop off and pick up in Grand Rapids, or I can ship a frame for you to fit at home.' },
 ]
 
-export default async function Custom({ searchParams }: { searchParams: Promise<{ product?: string; w?: string; h?: string; face?: string; mat?: string }> }) {
+export default async function Custom({ searchParams }: { searchParams: Promise<{ product?: string; w?: string; h?: string; face?: string; mat?: string; wood?: string }> }) {
   const sp = await searchParams
   const product = sp.product
   // Sizes carried over from the homepage cut list. Only plain numbers get through.
@@ -45,7 +45,7 @@ export default async function Custom({ searchParams }: { searchParams: Promise<{
             <h2>Quote request</h2>
             <span>Measure the art, not the old frame</span>
           </div>
-          <QuoteForm product={product} width={clean(sp.w)} height={clean(sp.h)} face={clean(sp.w) ? face : undefined} />
+          <QuoteForm product={product} width={clean(sp.w)} height={clean(sp.h)} wood={['walnut', 'cherry', 'oak', 'maple'].includes(sp.wood || '') ? sp.wood : undefined} face={clean(sp.w) ? face : undefined} />
         </div>
       </div>
     </div>

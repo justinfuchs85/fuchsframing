@@ -13,7 +13,18 @@ const MATS = [0, 2, 3]
 const MIN = 4
 const MAX = 48
 
+// Real wood photos (CC0 Poly Haven scans, graded to an oil finish). Splines are cut from a contrasting species.
+type WoodKey = 'walnut' | 'cherry' | 'oak' | 'maple'
+const WOODS: { key: WoodKey; label: string; tint: string; spline: WoodKey }[] = [
+  { key: 'walnut', label: 'Walnut', tint: '#5c3c29', spline: 'maple' },
+  { key: 'cherry', label: 'Cherry', tint: '#b26e46', spline: 'walnut' },
+  { key: 'oak', label: 'Red Oak', tint: '#b88256', spline: 'walnut' },
+  { key: 'maple', label: 'Maple', tint: '#e0be92', spline: 'walnut' },
+]
+const woodOf = (k: WoodKey) => WOODS.find((w) => w.key === k)!
+
 type Calc = {
+  wood: WoodKey
   art: [number, number]
   face: number
   mat: number
@@ -23,12 +34,12 @@ type Calc = {
   outside: [number, number]
 }
 
-function calc(w: number, h: number, face: number, mat: number): Calc {
+function calc(w: number, h: number, face: number, mat: number, wood: WoodKey): Calc {
   const matOpening: [number, number] | null = mat ? [w - 2 * MAT_OVERLAP, h - 2 * MAT_OVERLAP] : null
   const fits: [number, number] = matOpening ? [matOpening[0] + 2 * mat, matOpening[1] + 2 * mat] : [w, h]
   const sight: [number, number] = [fits[0] - 2 * RABBET, fits[1] - 2 * RABBET]
   const outside: [number, number] = [sight[0] + 2 * face, sight[1] + 2 * face]
-  return { art: [w, h], face, mat, matOpening, fits, sight, outside }
+  return { wood, art: [w, h], face, mat, matOpening, fits, sight, outside }
 }
 
 const num = (s: string) => {
@@ -42,15 +53,17 @@ export function CutListTool() {
   const [h, setH] = useState('14')
   const [face, setFace] = useState(1.5)
   const [mat, setMat] = useState(0)
+  const [wood, setWood] = useState<WoodKey>('walnut')
 
   const W = num(w)
   const H = num(h)
   const okW = W >= MIN && W <= MAX
   const okH = H >= MIN && H <= MAX
   const valid = okW && okH
-  const c = useMemo(() => (valid ? calc(W, H, face, mat) : null), [valid, W, H, face, mat])
+  const c = useMemo(() => (valid ? calc(W, H, face, mat, wood) : null), [valid, W, H, face, mat, wood])
+  const wd = woodOf(wood)
 
-  const quote = new URLSearchParams(valid ? { w: String(W), h: String(H), face: String(face), ...(mat ? { mat: String(mat) } : {}) } : {}).toString()
+  const quote = new URLSearchParams(valid ? { w: String(W), h: String(H), face: String(face), wood, ...(mat ? { mat: String(mat) } : {}) } : {}).toString()
 
   return (
     <div className="cutlist-grid">
@@ -67,9 +80,20 @@ export function CutListTool() {
       <div className="cutlist-sheet">
         <div className="sheet-head">
           <h3>Cut list</h3>
-          <span>{valid ? `${x2([W, H])} in art` : 'Your art'}</span>
+          <span>{valid ? `${x2([W, H])} in art, ${wd.label.toLowerCase()}` : 'Your art'}</span>
         </div>
         <form className="cut-inputs" onSubmit={(e) => e.preventDefault()}>
+          <fieldset className="field wood-pick">
+            <legend>Wood</legend>
+            <div className="wood-opts">
+              {WOODS.map((o) => (
+                <button type="button" key={o.key} className={o.key === wood ? 'on' : ''} aria-pressed={o.key === wood} onClick={() => setWood(o.key)}>
+                  <span className={`chip-wood swatch-${o.key}`} aria-hidden />
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <label className="field">
             <span>Art width (in)</span>
             <input inputMode="decimal" value={w} onChange={(e) => setW(e.target.value)} aria-invalid={!okW} />
@@ -92,9 +116,9 @@ export function CutListTool() {
               </tr>
             </thead>
             <tbody aria-live="polite">
-              <tr><td>A</td><td>Rails, top and bottom</td><td className="num">2</td><td className="num">{inches(c.face)} × {inches(THICK)} × {inches(c.outside[0])}</td></tr>
-              <tr><td>B</td><td>Stiles, left and right</td><td className="num">2</td><td className="num">{inches(c.face)} × {inches(THICK)} × {inches(c.outside[1])}</td></tr>
-              <tr className="is-spline"><td>C</td><td>Corner splines</td><td className="num">4</td><td className="num">⅛ × {inches(THICK)} × {inches(Math.min(1.5, c.face))}</td></tr>
+              <tr><td>A</td><td>Rails, top and bottom, {wd.label.toLowerCase()}</td><td className="num">2</td><td className="num">{inches(c.face)} × {inches(THICK)} × {inches(c.outside[0])}</td></tr>
+              <tr><td>B</td><td>Stiles, left and right, {wd.label.toLowerCase()}</td><td className="num">2</td><td className="num">{inches(c.face)} × {inches(THICK)} × {inches(c.outside[1])}</td></tr>
+              <tr className="is-spline"><td>C</td><td>Corner splines, {woodOf(wd.spline).label.toLowerCase()}</td><td className="num">4</td><td className="num">⅛ × {inches(THICK)} × {inches(Math.min(1.5, c.face))}</td></tr>
               <tr><td>D</td><td>Glazing</td><td className="num">1</td><td className="num">{x2(c.fits)}</td></tr>
               {c.matOpening ? (
                 <tr><td>E</td><td>Mat, {x2(c.matOpening)} window</td><td className="num">1</td><td className="num">{x2(c.fits)}</td></tr>
@@ -203,10 +227,37 @@ function FrontView({ c }: { c: Calc }) {
   const mo = c.matOpening ? { w: c.matOpening[0] * s, h: c.matOpening[1] * s } : null
   const inner = { x: x + F, y: y + F, w: W - 2 * F, h: H - 2 * F }
   const ax = x + W * 0.3 // where section A–A cuts the top rail
+  const tile = 22 * s // one photo tile covers about 22 in of board
+  const id = `wd-${c.wood}`
+  const sp = woodOf(c.wood).spline
+  // each piece gets its own stretch of the board, rails with the grain running across, stiles up and down
+  const grain = (key: string, rot: number, dx: number, dy: number, wood: WoodKey) => (
+    <pattern id={`${id}-${key}`} patternUnits="userSpaceOnUse" width={tile} height={tile} patternTransform={`translate(${dx} ${dy}) rotate(${rot})`}>
+      <image href={`/wood/${wood}.jpg`} width={tile} height={tile} preserveAspectRatio="none" />
+    </pattern>
+  )
 
   return (
     <svg className="drawing" viewBox={`0 0 380 ${vbH}`} role="img" aria-label={`Front view, ${x2(c.outside)} inches outside${c.mat ? `, with a ${c.mat} inch mat` : ''}`}>
-      <path className="face" fillRule="evenodd" d={`M${x} ${y}H${X}V${Y}H${x}Z M${inner.x} ${inner.y}V${inner.y + inner.h}H${inner.x + inner.w}V${inner.y}Z`} />
+      <defs>
+        {grain('top', 0, x - tile * 0.13, y, c.wood)}
+        {grain('bot', 0, x - tile * 0.61, Y, c.wood)}
+        {grain('left', 90, x, y - tile * 0.37, c.wood)}
+        {grain('right', 90, X, y - tile * 0.81, c.wood)}
+        {grain('key', 35, x, y, sp)}
+        <linearGradient id={`${id}-sheen`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.16" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.12" />
+        </linearGradient>
+      </defs>
+      <g className="wood">
+        <polygon points={`${x},${y} ${X},${y} ${inner.x + inner.w},${inner.y} ${inner.x},${inner.y}`} fill={`url(#${id}-top)`} />
+        <polygon points={`${x},${Y} ${X},${Y} ${inner.x + inner.w},${inner.y + inner.h} ${inner.x},${inner.y + inner.h}`} fill={`url(#${id}-bot)`} />
+        <polygon points={`${x},${y} ${inner.x},${inner.y} ${inner.x},${inner.y + inner.h} ${x},${Y}`} fill={`url(#${id}-left)`} />
+        <polygon points={`${X},${y} ${inner.x + inner.w},${inner.y} ${inner.x + inner.w},${inner.y + inner.h} ${X},${Y}`} fill={`url(#${id}-right)`} />
+        <path fillRule="evenodd" fill={`url(#${id}-sheen)`} d={`M${x} ${y}H${X}V${Y}H${x}Z M${inner.x} ${inner.y}V${inner.y + inner.h}H${inner.x + inner.w}V${inner.y}Z`} />
+      </g>
       {mo ? (
         <g className="mat">
           <rect x={inner.x} y={inner.y} width={inner.w} height={inner.h} />
@@ -221,7 +272,7 @@ function FrontView({ c }: { c: Calc }) {
       {[[x, y, inner.x, inner.y], [X, y, inner.x + inner.w, inner.y], [x, Y, inner.x, inner.y + inner.h], [X, Y, inner.x + inner.w, inner.y + inner.h]].map(([a, b, cc, d], i) => (
         <line key={i} className="obj thin" x1={a} y1={b} x2={cc} y2={d} />
       ))}
-      {keys.map((p, i) => <polygon key={i} className="key" points={p} />)}
+      {keys.map((p, i) => <polygon key={i} className="key" points={p} fill={`url(#${id}-key)`} />)}
 
       {inner.h > 50 && inner.w > 96 ? (
         <g className="note">
@@ -290,6 +341,7 @@ function SectionView({ c }: { c: Calc }) {
           <line x1="0" y1="0" x2="0" y2="5" className="hatch-line" />
         </pattern>
       </defs>
+      <polygon points={profile} fill={woodOf(c.wood).tint} opacity="0.35" />
       <polygon points={profile} className="cut" />
       {stack.map((l) => <rect key={l.name} className={`layer ${l.cls}`} x={x0 + 0.5} y={l.y} width={x1 - x0 - 0.5} height={l.h} />)}
       {/* break line where the layers run off into the opening */}
