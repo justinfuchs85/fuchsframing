@@ -14,7 +14,7 @@ const STEPS = [
   { t: 'Pick up or ship', b: 'Drop off and pick up in Grand Rapids, or I can ship a frame for you to fit at home.' },
 ]
 
-export default async function Custom({ searchParams }: { searchParams: Promise<{ product?: string; w?: string; h?: string; face?: string; mat?: string; wood?: string; fw?: string; fh?: string }> }) {
+export default async function Custom({ searchParams }: { searchParams: Promise<{ product?: string; w?: string; h?: string; face?: string; mat?: string; wood?: string; fw?: string; fh?: string; type?: string; depth?: string }> }) {
   const sp = await searchParams
   const product = sp.product
   // Sizes carried over from the homepage cut list. Only plain numbers get through.
@@ -22,7 +22,9 @@ export default async function Custom({ searchParams }: { searchParams: Promise<{
   const faceIn = ['1', '1.5', '2'].includes(sp.face || '') ? (sp.face === '1.5' ? '1½' : sp.face) : undefined
   const matIn = ['2', '3'].includes(sp.mat || '') ? sp.mat : undefined
   const frameIn = sp.mat === 'custom' && clean(sp.fw) && clean(sp.fh) ? `${sp.fw} x ${sp.fh}` : undefined
-  const face = faceIn ? `${faceIn} in face width${frameIn ? `, mat to fit a ${frameIn} frame` : matIn ? `, ${matIn} in mat` : ', no mat'}` : undefined
+  const floatIn = sp.type === 'float'
+  const depthIn = floatIn && sp.depth && /^\d(\.\d{1,3})?$/.test(sp.depth) ? sp.depth : undefined
+  const face = floatIn ? `canvas float${depthIn ? `, ${depthIn} in deep canvas` : ''}` : faceIn ? `${faceIn} in face width${frameIn ? `, mat to fit a ${frameIn} frame` : matIn ? `, ${matIn} in mat` : ', no mat'}` : undefined
   return (
     <div className="page-top">
       <div className="wrap custom-page">
@@ -46,7 +48,7 @@ export default async function Custom({ searchParams }: { searchParams: Promise<{
             <h2>Quote request</h2>
             <span>Measure the art, not the old frame</span>
           </div>
-          <QuoteForm product={product} faceWidth={clean(sp.w) && ['1', '1.5', '2'].includes(sp.face || '') ? sp.face : undefined} matBorder={clean(sp.w) ? (['2', '3'].includes(sp.mat || '') ? sp.mat : '0') : undefined} width={clean(sp.w)} height={clean(sp.h)} wood={['walnut', 'cherry', 'oak', 'maple'].includes(sp.wood || '') ? sp.wood : undefined} face={clean(sp.w) ? face : undefined} frameSize={clean(sp.w) ? frameIn : undefined} />
+          <QuoteForm product={product} faceWidth={clean(sp.w) && ['1', '1.5', '2'].includes(sp.face || '') ? sp.face : undefined} matBorder={clean(sp.w) ? (['2', '3'].includes(sp.mat || '') ? sp.mat : '0') : undefined} width={clean(sp.w)} height={clean(sp.h)} wood={['walnut', 'cherry', 'oak', 'maple'].includes(sp.wood || '') ? sp.wood : undefined} face={clean(sp.w) ? face : undefined} frameSize={clean(sp.w) ? frameIn : undefined} artworkType={floatIn ? 'canvas' : undefined} canvasDepth={depthIn} />
         </div>
       </div>
     </div>

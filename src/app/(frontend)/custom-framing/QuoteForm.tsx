@@ -20,14 +20,14 @@ async function shrinkPhoto(fd: FormData) {
   }
 }
 
-export function QuoteForm({ product, width, height, face, wood, faceWidth, matBorder, frameSize }: { product?: string; width?: string; height?: string; face?: string; wood?: string; faceWidth?: string; matBorder?: string; frameSize?: string }) {
+export function QuoteForm({ product, width, height, face, wood, faceWidth, matBorder, frameSize, artworkType, canvasDepth }: { artworkType?: string; canvasDepth?: string; product?: string; width?: string; height?: string; face?: string; wood?: string; faceWidth?: string; matBorder?: string; frameSize?: string }) {
   const [state, dispatch, pending] = useActionState<QuoteState, FormData>(submitQuote, {})
   const action = async (fd: FormData) => {
     await shrinkPhoto(fd)
     dispatch(fd)
   }
   const [preview, setPreview] = useState<string | null>(null)
-  const [kind, setKind] = useState('print')
+  const [kind, setKind] = useState(artworkType || 'print')
 
   if (state.ok)
     return (
@@ -52,7 +52,7 @@ export function QuoteForm({ product, width, height, face, wood, faceWidth, matBo
             ['object', 'Object or keepsake'],
           ].map(([v, l], i) => (
             <label key={v} className="choice">
-              <input type="radio" name="artworkType" value={v} defaultChecked={i === 0} onChange={() => setKind(v)} />
+              <input type="radio" name="artworkType" value={v} defaultChecked={artworkType ? v === artworkType : i === 0} onChange={() => setKind(v)} />
               <span>{l}</span>
             </label>
           ))}
@@ -85,7 +85,7 @@ export function QuoteForm({ product, width, height, face, wood, faceWidth, matBo
       {kind === 'canvas' ? (
         <label className="field">
           <span>Canvas depth (in)</span>
-          <input name="canvasDepth" inputMode="decimal" placeholder="1.5" aria-describedby="canvas-depth-help" />
+          <input name="canvasDepth" inputMode="decimal" placeholder="1.5" defaultValue={canvasDepth} aria-describedby="canvas-depth-help" />
           <small id="canvas-depth-help" className="field-help">How thick the canvas is from front to back. Most are ¾ or 1½ in. A canvas gets a float frame, with a small gap all round and no glass.</small>
         </label>
       ) : (

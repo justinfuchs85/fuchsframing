@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { inches } from '@/lib/format'
 
-import { calc, FLOAT, MAT_OVERLAP, RABBET, RABBET_DEPTH, suggestFrame, THICK, WOODS, woodOf, x2, type Calc, type WoodKey } from '@/lib/cutlist'
+import { calc, FLOAT, MAT_OVERLAP, parts, RABBET, RABBET_DEPTH, suggestFrame, THICK, WOODS, woodOf, x2, type Calc, type WoodKey } from '@/lib/cutlist'
 
 const FACES = [1, 1.5, 2]
 const FIT = -1 // the mat option that sizes the mat to a frame size instead of a standard border
@@ -25,6 +25,8 @@ export function CutListTool() {
   const [face, setFace] = useState(1.5)
   const [mat, setMat] = useState(0)
   const [wood, setWood] = useState<WoodKey>('walnut')
+  const [kind, setKind] = useState<'picture' | 'float'>('picture')
+  const [depth, setDepth] = useState('1.5')
   const [fw, setFw] = useState('')
   const [fh, setFh] = useState('')
   // a different creature on each page load
@@ -40,9 +42,15 @@ export function CutListTool() {
   const FH = num(fh)
   const fitting = mat === FIT
   const okFrame = FW >= MIN && FW <= MAX + 12 && FH >= MIN && FH <= MAX + 12
+  const isFloat = kind === 'float'
+  const D = num(depth)
+  const okDepth = D >= 0.5 && D <= 4
   const c = useMemo(
-    () => (valid ? calc(W, H, face, fitting ? 0 : mat, wood, fitting && okFrame ? { size: [FW, FH] } : null) : null),
-    [valid, W, H, face, mat, wood, fitting, okFrame, FW, FH],
+    () =>
+      valid && (!isFloat || okDepth)
+        ? calc(W, H, face, fitting ? 0 : mat, wood, !isFloat && fitting && okFrame ? { size: [FW, FH] } : null, isFloat ? { depth: D } : null)
+        : null,
+    [valid, W, H, face, mat, wood, fitting, okFrame, FW, FH, isFloat, okDepth, D],
   )
   const pickMat = (m: number) => {
     // start the frame size at a common size that leaves room for a mat
@@ -56,7 +64,9 @@ export function CutListTool() {
   const wd = woodOf(wood)
 
   const matQ: Record<string, string> = fitting ? (okFrame ? { mat: 'custom', fw: String(FW), fh: String(FH) } : {}) : mat ? { mat: String(mat) } : {}
-  const quote = new URLSearchParams(valid ? { w: String(W), h: String(H), face: String(face), wood, ...matQ } : {}).toString()
+  const quote = new URLSearchParams(
+    valid ? (isFloat ? { w: String(W), h: String(H), wood, type: 'float', ...(okDepth ? { depth: String(D) } : {}) } : { w: String(W), h: String(H), face: String(face), wood, ...matQ }) : {},
+  ).toString()
 
   return (
     <>
@@ -74,9 +84,24 @@ export function CutListTool() {
       <div className="cutlist-sheet">
         <div className="sheet-head">
           <h3>Cut list</h3>
-          <span>{valid ? `${x2([W, H])} in art, ${wd.label.toLowerCase()}` : 'Your art'}</span>
+          <span>{valid ? `${x2([W, H])} in ${isFloat ? 'canvas' : 'art'}, ${wd.label.toLowerCase()}` : isFloat ? 'Your canvas' : 'Your art'}</span>
         </div>
         <form className="cut-inputs" onSubmit={(e) => e.preventDefault()}>
+          <fieldset className="field wide">
+            <legend>Framing</legend>
+            <div className="seg">
+              {(
+                [
+                  ['picture', 'Print or photo'],
+                  ['float', 'Canvas'],
+                ] as const
+              ).map(([k, l]) => (
+                <button type="button" key={k} className={kind === k ? 'on' : ''} aria-pressed={kind === k} onClick={() => setKind(k)}>
+                  {l}
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <fieldset className="field wood-pick">
             <legend>Wood</legend>
             <div className="wood-opts">
@@ -89,16 +114,28 @@ export function CutListTool() {
             </div>
           </fieldset>
           <label className="field">
-            <span>Art width (in)</span>
+            <span>{isFloat ? 'Canvas width (in)' : 'Art width (in)'}</span>
             <input inputMode="decimal" value={w} onChange={(e) => setW(e.target.value)} aria-invalid={!okW} />
           </label>
           <label className="field">
-            <span>Art height (in)</span>
+            <span>{isFloat ? 'Canvas height (in)' : 'Art height (in)'}</span>
             <input inputMode="decimal" value={h} onChange={(e) => setH(e.target.value)} aria-invalid={!okH} />
           </label>
+          {isFloat ? (
+            <>
+              <label className="field">
+                <span>Canvas depth (in)</span>
+                <input inputMode="decimal" value={depth} onChange={(e) => setDepth(e.target.value)} aria-invalid={!okDepth} />
+              </label>
+              <p className="cut-hint">Front to back. Most canvases are ¾ or 1½ in. A float frame leaves a {inches(FLOAT.gap)} in gap round the canvas, with no glass or mat.</p>
+            </>
+          ) : (
+            <>
           <Seg legend="Face width" options={FACES} value={face} onChange={setFace} fmt={(f) => `${inches(f)} in`} />
           <Seg legend="Mat" options={MATS} value={mat} onChange={pickMat} fmt={(m) => (m === FIT ? 'Fit a frame' : m ? `${m} in` : 'None')} />
-          {fitting ? (
+            </>
+          )}
+          {!isFloat && fitting ? (
             <>
               <label className="field">
                 <span>Frame width (in)</span>
@@ -123,6 +160,17 @@ export function CutListTool() {
               </tr>
             </thead>
             <tbody aria-live="polite">
+              {c.float ? (
+                parts(c).map((p) => (
+                  <tr key={p.id} className={p.spline ? 'is-spline' : undefined}>
+                    <td>{p.id}</td>
+                    <td>{p.spline ? `Splines, ${p.stock.toLowerCase()}` : p.id === 'D' ? 'Screws' : p.name}</td>
+                    <td className="num">{p.qty}</td>
+                    <td className="num">{p.id === 'D' ? `#8 × ${p.size.replace(' long', '')}` : p.size}</td>
+                  </tr>
+                ))
+              ) : (
+              <>
               <tr><td>A</td><td>Rails</td><td className="num">2</td><td className="num">{inches(c.face)} × {inches(THICK)} × {inches(c.outside[0])}</td></tr>
               <tr><td>B</td><td>Stiles</td><td className="num">2</td><td className="num">{inches(c.face)} × {inches(THICK)} × {inches(c.outside[1])}</td></tr>
               <tr className="is-spline"><td>C</td><td>Splines, {woodOf(wd.spline).label.toLowerCase()}</td><td className="num">4</td><td className="num">⅛ × {inches(THICK)} × {inches(Math.min(1.5, c.face))}</td></tr>
@@ -131,12 +179,14 @@ export function CutListTool() {
                 <tr><td>E</td><td>Mat, {x2(c.matOpening)} window</td><td className="num">1</td><td className="num">{x2(c.fits)}</td></tr>
               ) : null}
               <tr><td>{c.matOpening ? 'F' : 'E'}</td><td>Backing board</td><td className="num">1</td><td className="num">{x2(c.fits)}</td></tr>
+              </>
+              )}
             </tbody>
           </table>
         ) : null}
-        {c?.problem ? <p className="cut-warn" role="status">{c.problem.public}</p> : null}
+        {c?.problem?.public ? <p className="cut-warn" role="status">{c.problem.public}</p> : null}
         <div className="sheet-foot">
-          <span>{c ? `Outside ${x2(c.outside)} in. Miters 45°, splined.` : 'Miters 45°, splined.'}</span>
+          <span>{c ? `Outside ${x2(c.outside)} in. Miters 45°, splined.${c.float ? ' No glass, mat or backing.' : ''}` : 'Miters 45°, splined.'}</span>
         </div>
         <Link href={quote ? `/custom-framing?${quote}` : '/custom-framing'} className="btn btn-block cut-cta">
           Get a quote for this frame
