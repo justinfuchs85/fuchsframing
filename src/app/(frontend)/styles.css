@@ -477,6 +477,29 @@ p { margin: 0 0 1em; }
 
 
 
+
+/* Cut list, stacked: the front view stays pinned while you change the controls; the enlarged section moves to the end. */
+@media (max-width: 1000px) {
+  .cutlist-grid { gap: 20px; }
+  .cut-drawing { display: contents; }
+  .cut-drawing > .drawing:not(.drawing-section) {
+    position: sticky; top: 80px; z-index: 5; order: 1;
+    width: 100%; max-width: none; height: 38vh; min-height: 230px; max-height: 420px;
+    padding: 10px 0 4px; background: var(--card);
+    border: 1px solid var(--line); border-radius: var(--r-lg);
+    box-shadow: 0 14px 24px -18px rgba(27, 34, 50, 0.45);
+  }
+  .cutlist-sheet { order: 2; }
+  .cut-drawing > .drawing-section { display: none; }
+}
+.cut-section-after { display: none; }
+@media (max-width: 1000px) {
+  .cut-section-after { display: flex; justify-content: center; margin-top: 28px; }
+}
+@media (max-width: 720px) {
+  .cut-drawing > .drawing:not(.drawing-section) { top: 72px; height: 34vh; }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1000px) {
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -502,6 +525,9 @@ p { margin: 0 0 1em; }
   .process-photos figure:nth-child(2) { margin-top: 24px; }
   .cut-table .hide-sm { display: none; }
   .cut-inputs { grid-template-columns: 1fr 1fr; }
+  .wood-opts { gap: 6px; }
+  .wood-opts button { font-size: 0.8rem; padding: 5px 5px 7px; }
+  .chip-wood { height: 24px; }
   .cut-table { font-size: 11.5px; }
   .cut-table .num { padding-right: 10px; }
   .cut-inputs fieldset { grid-column: 1 / -1; }

@@ -72,6 +72,7 @@ export function CutListTool() {
   const quote = new URLSearchParams(valid ? { w: String(W), h: String(H), face: String(face), wood, ...(mat ? { mat: String(mat) } : {}) } : {}).toString()
 
   return (
+    <>
     <div className="cutlist-grid">
       <div className="cut-drawing">
         {c ? (
@@ -122,9 +123,9 @@ export function CutListTool() {
               </tr>
             </thead>
             <tbody aria-live="polite">
-              <tr><td>A</td><td>Rails, top and bottom, {wd.label.toLowerCase()}</td><td className="num">2</td><td className="num">{inches(c.face)} × {inches(THICK)} × {inches(c.outside[0])}</td></tr>
-              <tr><td>B</td><td>Stiles, left and right, {wd.label.toLowerCase()}</td><td className="num">2</td><td className="num">{inches(c.face)} × {inches(THICK)} × {inches(c.outside[1])}</td></tr>
-              <tr className="is-spline"><td>C</td><td>Corner splines, {woodOf(wd.spline).label.toLowerCase()}</td><td className="num">4</td><td className="num">⅛ × {inches(THICK)} × {inches(Math.min(1.5, c.face))}</td></tr>
+              <tr><td>A</td><td>Rails</td><td className="num">2</td><td className="num">{inches(c.face)} × {inches(THICK)} × {inches(c.outside[0])}</td></tr>
+              <tr><td>B</td><td>Stiles</td><td className="num">2</td><td className="num">{inches(c.face)} × {inches(THICK)} × {inches(c.outside[1])}</td></tr>
+              <tr className="is-spline"><td>C</td><td>Splines, {woodOf(wd.spline).label.toLowerCase()}</td><td className="num">4</td><td className="num">⅛ × {inches(THICK)} × {inches(Math.min(1.5, c.face))}</td></tr>
               <tr><td>D</td><td>Glazing</td><td className="num">1</td><td className="num">{x2(c.fits)}</td></tr>
               {c.matOpening ? (
                 <tr><td>E</td><td>Mat, {x2(c.matOpening)} window</td><td className="num">1</td><td className="num">{x2(c.fits)}</td></tr>
@@ -141,6 +142,9 @@ export function CutListTool() {
         </Link>
       </div>
     </div>
+    {/* on small screens the section shows here, after the pinned front view lets go */}
+    {c ? <div className="cut-section-after"><SectionView c={c} /></div> : null}
+    </>
   )
 }
 
