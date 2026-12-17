@@ -53,6 +53,7 @@ export const Products: CollectionConfig = {
         { name: 'priceIsFrom', type: 'checkbox', label: 'Show as "from" price', defaultValue: false },
       ],
     },
+    { name: 'priceCheck', type: 'ui', admin: { components: { Field: '/components/admin/PriceCheck#PriceCheck' } } },
     {
       type: 'row',
       fields: [

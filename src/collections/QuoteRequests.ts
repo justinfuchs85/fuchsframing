@@ -157,6 +157,7 @@ export const QuoteRequests: CollectionConfig = {
         { name: 'quotedPrice', type: 'number', min: 0, admin: { description: 'USD, before tax' } },
       ],
     },
+    { name: 'priceCheck', type: 'ui', admin: { components: { Field: '/components/admin/PriceCheck#PriceCheck' } } },
     {
       name: 'reviewUrl',
       type: 'text',

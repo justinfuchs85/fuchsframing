@@ -25,7 +25,6 @@ const woodOf = (k: WoodKey) => WOODS.find((w) => w.key === k)!
 
 // Sketches that take turns in the art opening. Ink only, transparent, in /public/sketches.
 const SKETCHES = ['beaver', 'raccoon', 'owl', 'bear', 'hedgehog', 'fox', 'squirrel', 'deer']
-const SKETCH_MS = 6000
 
 type Calc = {
   wood: WoodKey
@@ -58,21 +57,9 @@ export function CutListTool() {
   const [face, setFace] = useState(1.5)
   const [mat, setMat] = useState(0)
   const [wood, setWood] = useState<WoodKey>('walnut')
-  const [art, setArt] = useState(0)
-  const nextArt = () => setArt((i) => (i + 1) % SKETCHES.length)
-
-  // start on a random creature, then rotate (unless the visitor prefers less motion)
-  useEffect(() => {
-    setArt(Math.floor(Math.random() * SKETCHES.length))
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    const t = window.setInterval(nextArt, SKETCH_MS)
-    return () => window.clearInterval(t)
-  }, [])
-  // fetch the next one ahead of time so the swap doesn't flash
-  useEffect(() => {
-    const img = new Image()
-    img.src = `/sketches/${SKETCHES[(art + 1) % SKETCHES.length]}.webp`
-  }, [art])
+  // a different creature on each page load
+  const [art, setArt] = useState(-1)
+  useEffect(() => setArt(Math.floor(Math.random() * SKETCHES.length)), [])
 
   const W = num(w)
   const H = num(h)
@@ -89,7 +76,7 @@ export function CutListTool() {
       <div className="cut-drawing">
         {c ? (
           <>
-            <FrontView c={c} sketch={SKETCHES[art]} onNext={nextArt} />
+            <FrontView c={c} sketch={art >= 0 ? SKETCHES[art] : null} />
             <SectionView c={c} />
           </>
         ) : (
@@ -222,7 +209,7 @@ function Balloon({ x, y, tx, ty, l }: { x: number; y: number; tx: number; ty: nu
 
 /* ---------------- Front view ---------------- */
 
-function FrontView({ c, sketch, onNext }: { c: Calc; sketch: string; onNext: () => void }) {
+function FrontView({ c, sketch }: { c: Calc; sketch: string | null }) {
   const s = Math.min(260 / c.outside[0], 300 / c.outside[1])
   const W = c.outside[0] * s
   const H = c.outside[1] * s
@@ -289,10 +276,9 @@ function FrontView({ c, sketch, onNext }: { c: Calc; sketch: string; onNext: () 
         const box = mo ? { x: x + W / 2 - mo.w / 2, y: y + H / 2 - mo.h / 2, w: mo.w, h: mo.h } : inner
         const pad = Math.min(box.w, box.h) * 0.08
         return (
-          <g className="art-slot" onClick={onNext}>
-            <title>Next sketch</title>
+          <g className="art-slot">
             {!mo ? <rect className="art-paper" x={box.x} y={box.y} width={box.w} height={box.h} /> : null}
-            <image key={sketch} className="sketch" href={`/sketches/${sketch}.webp`} x={box.x + pad} y={box.y + pad} width={box.w - 2 * pad} height={box.h - 2 * pad} preserveAspectRatio="xMidYMid meet" />
+            {sketch ? <image key={sketch} className="sketch" href={`/sketches/${sketch}.webp`} x={box.x + pad} y={box.y + pad} width={box.w - 2 * pad} height={box.h - 2 * pad} preserveAspectRatio="xMidYMid meet" /> : null}
           </g>
         )
       })()}

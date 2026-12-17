@@ -100,12 +100,14 @@ export interface Config {
     'about-page': AboutPage;
     policies: Policy;
     settings: Setting;
+    pricing: Pricing;
   };
   globalsSelect: {
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
     policies: PoliciesSelect<false> | PoliciesSelect<true>;
     settings: SettingsSelect<false> | SettingsSelect<true>;
+    pricing: PricingSelect<false> | PricingSelect<true>;
   };
   locale: null;
   widgets: {
@@ -886,6 +888,111 @@ export interface Setting {
   createdAt?: string | null;
 }
 /**
+ * Your costs and time. The calculator at the top updates as you change anything below; save to keep the numbers.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pricing".
+ */
+export interface Pricing {
+  id: number;
+  lumber?: {
+    /**
+     * Woodcraft: $64.99 for 1.5 bf
+     */
+    walnut?: number | null;
+    /**
+     * Woodcraft: $31.99
+     */
+    cherry?: number | null;
+    /**
+     * Woodcraft: $22.99
+     */
+    oak?: number | null;
+    /**
+     * Woodcraft: $28.99
+     */
+    maple?: number | null;
+  };
+  /**
+   * Milling, defects and miter offcuts
+   */
+  wastePct?: number | null;
+  /**
+   * 4/4 stock counts as 1
+   */
+  stockThickness?: number | null;
+  /**
+   * Extra width per strip
+   */
+  ripAllowance?: number | null;
+  /**
+   * 2 mm acrylic; an 11×14 is 154 sq in
+   */
+  glazingPerSqIn?: number | null;
+  /**
+   * 4-ply 32×40 sheet around $16
+   */
+  matPerSqIn?: number | null;
+  /**
+   * 3/16" foam board
+   */
+  backingPerSqIn?: number | null;
+  splineCost?: number | null;
+  /**
+   * Hanger, wire, turn buttons, bumpers
+   */
+  hardwarePerFrame?: number | null;
+  /**
+   * Oil, glue, sandpaper
+   */
+  finishPerFrame?: number | null;
+  /**
+   * Blades, bits, power
+   */
+  overheadPerFrame?: number | null;
+  /**
+   * Postage is charged to the customer separately
+   */
+  packagingPerShipment?: number | null;
+  /**
+   * What your shop time is worth to you
+   */
+  hourlyRate?: number | null;
+  /**
+   * Milling and saw setup, cleanup. Shared across a batch.
+   */
+  setupHours?: number | null;
+  /**
+   * Glue-up, sanding, finish coats, fitting
+   */
+  hoursPerFrame?: number | null;
+  /**
+   * Bigger frames take longer to sand and finish
+   */
+  hoursPerFoot?: number | null;
+  matHours?: number | null;
+  /**
+   * Standard US cards: 2.9% + 30¢
+   */
+  stripePct?: number | null;
+  stripeFixed?: number | null;
+  /**
+   * Beyond paying yourself; covers slow months and new tools
+   */
+  profitPct?: number | null;
+  /**
+   * $5 keeps prices clean
+   */
+  roundTo?: number | null;
+  /**
+   * United inches = art width + height. Handmade solid-wood 11×14s on Etsy mostly run $50–125.
+   */
+  marketLowPerUI?: number | null;
+  marketHighPerUI?: number | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-page_select".
  */
@@ -943,6 +1050,45 @@ export interface SettingsSelect<T extends boolean = true> {
   freeShippingOver?: T;
   localPickup?: T;
   shopClosed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pricing_select".
+ */
+export interface PricingSelect<T extends boolean = true> {
+  lumber?:
+    | T
+    | {
+        walnut?: T;
+        cherry?: T;
+        oak?: T;
+        maple?: T;
+      };
+  wastePct?: T;
+  stockThickness?: T;
+  ripAllowance?: T;
+  glazingPerSqIn?: T;
+  matPerSqIn?: T;
+  backingPerSqIn?: T;
+  splineCost?: T;
+  hardwarePerFrame?: T;
+  finishPerFrame?: T;
+  overheadPerFrame?: T;
+  packagingPerShipment?: T;
+  hourlyRate?: T;
+  setupHours?: T;
+  hoursPerFrame?: T;
+  hoursPerFoot?: T;
+  matHours?: T;
+  stripePct?: T;
+  stripeFixed?: T;
+  profitPct?: T;
+  roundTo?: T;
+  marketLowPerUI?: T;
+  marketHighPerUI?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

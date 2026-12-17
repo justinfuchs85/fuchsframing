@@ -14,6 +14,7 @@ import { Products } from './collections/Products'
 import { Orders } from './collections/Orders'
 import { QuoteRequests } from './collections/QuoteRequests'
 import { QuotePhotos } from './collections/QuotePhotos'
+import { Pricing } from './globals/Pricing'
 import { Settings } from './globals/Settings'
 import { HomePage } from './globals/HomePage'
 import { AboutPage } from './globals/AboutPage'
@@ -41,7 +42,7 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
   },
   collections: [Products, Orders, QuoteRequests, QuotePhotos, Media, Users],
-  globals: [HomePage, AboutPage, Policies, Settings],
+  globals: [HomePage, AboutPage, Policies, Settings, Pricing],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
