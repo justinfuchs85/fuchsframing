@@ -7,6 +7,7 @@ import { FrameArt } from './components/FrameArt'
 import { ProductCard } from './components/ProductCard'
 import { Reveal } from './components/Reveal'
 import { CutListTool } from './components/CutList'
+import { parseSize, type BenchItem } from '@/lib/cutlist'
 
 export const revalidate = 60
 
@@ -26,11 +27,21 @@ const DEFAULT_PROCESS = [
 
 export default async function Home() {
   const payload = await payloadClient()
-  const [home, featured, settings] = await Promise.all([
+  const [home, featured, settings, listed] = await Promise.all([
     payload.findGlobal({ slug: 'home-page', depth: 1 }).catch(() => null),
     payload.find({ collection: 'products', where: { featured: { equals: true } }, sort: 'sortOrder', limit: 4, depth: 1 }),
     payload.findGlobal({ slug: 'settings' }).catch(() => null),
+    payload.find({ collection: 'products', where: { availability: { in: ['in-stock', 'made-to-order'] } }, limit: 200, depth: 1 }).catch(() => null),
   ])
+  // frames someone can buy today, so the cut list can say "this one's already made"
+  const bench: BenchItem[] = (listed?.docs || []).flatMap((p) => {
+    const size = parseSize(p.size)
+    const kind = p.collection === 'float' ? 'float' : p.collection === 'picture' || p.collection === 'irregular' || p.collection === 'album' ? 'picture' : null
+    const ready = p.availability === 'in-stock' && (p.stock ?? 0) > 0
+    if (!size || !kind || !p.slug || !p.wood || (p.availability === 'in-stock' && !ready)) return []
+    const first = p.images?.[0]?.image
+    return [{ slug: p.slug, title: p.title, wood: p.wood, kind, size, price: p.price, ready, leadTime: p.leadTime, img: imageUrl(first as any, 'thumb') }]
+  })
 
   const headline = home?.headline || 'Frames made from real wood, one at a time.'
   const intro =
@@ -139,7 +150,7 @@ export default async function Home() {
               <p className="lede">Put in your art’s size and the drawing and parts list redraw for it. It’s the same math I do before a board touches the saw.</p>
             </div>
           </Reveal>
-          <CutListTool />
+          <CutListTool bench={bench} />
         </div>
       </section>
 

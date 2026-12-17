@@ -210,3 +210,30 @@ export function suggestFrame(w: number, h: number): [number, number] {
 export function floatFromQuote(q: { frameType?: string | null; canvasDepth?: number | null } | null | undefined): { depth: number | null } | null {
   return q?.frameType === 'float' ? { depth: q.canvasDepth ?? null } : null
 }
+
+/** A shop listing the cut list can point people to, when it's the frame they just drew. */
+export type BenchItem = {
+  slug: string
+  title: string
+  wood: string
+  kind: 'picture' | 'float'
+  size: [number, number] // the opening: what goes in the frame
+  price: number
+  ready: boolean // in stock now, vs made to order
+  leadTime?: string | null
+  img?: string | null
+}
+
+const same = (a: [number, number], b: [number, number]) =>
+  (Math.abs(a[0] - b[0]) < 0.02 && Math.abs(a[1] - b[1]) < 0.02) || (Math.abs(a[0] - b[1]) < 0.02 && Math.abs(a[1] - b[0]) < 0.02)
+
+/**
+ * The listing that fits this frame: same wood, same kind, and an opening that takes what's going in it
+ * (the art, or the outside of the mat when there is one). In-stock ones first.
+ */
+export function benchMatch(c: Calc, bench: BenchItem[]): BenchItem | null {
+  const want: [number, number] = c.float ? c.art : c.fits
+  const kind = c.float ? 'float' : 'picture'
+  const hits = bench.filter((b) => b.wood === c.wood && b.kind === kind && same(b.size, want))
+  return hits.find((b) => b.ready) || hits[0] || null
+}

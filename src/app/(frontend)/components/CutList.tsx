@@ -1,9 +1,9 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { inches } from '@/lib/format'
 
-import { calc, FLOAT, MAT_OVERLAP, parts, RABBET, RABBET_DEPTH, suggestFrame, THICK, WOODS, woodOf, x2, type Calc, type WoodKey } from '@/lib/cutlist'
+import { inches, money } from '@/lib/format'
+import { benchMatch, calc, FLOAT, type BenchItem, MAT_OVERLAP, parts, RABBET, RABBET_DEPTH, suggestFrame, THICK, WOODS, woodOf, x2, type Calc, type WoodKey } from '@/lib/cutlist'
 
 const FACES = [1, 1.5, 2]
 const FIT = -1 // the mat option that sizes the mat to a frame size instead of a standard border
@@ -19,7 +19,7 @@ const num = (s: string) => {
   return Number.isFinite(n) ? n : NaN
 }
 
-export function CutListTool() {
+export function CutListTool({ bench = [] }: { bench?: BenchItem[] }) {
   const [w, setW] = useState('11')
   const [h, setH] = useState('14')
   const [face, setFace] = useState(1.5)
@@ -63,6 +63,7 @@ export function CutListTool() {
   }
   const wd = woodOf(wood)
 
+  const onBench = c ? benchMatch(c, bench) : null
   const matQ: Record<string, string> = fitting ? (okFrame ? { mat: 'custom', fw: String(FW), fh: String(FH) } : {}) : mat ? { mat: String(mat) } : {}
   const quote = new URLSearchParams(
     valid ? (isFloat ? { w: String(W), h: String(H), wood, type: 'float', ...(okDepth ? { depth: String(D) } : {}) } : { w: String(W), h: String(H), face: String(face), wood, ...matQ }) : {},
@@ -185,6 +186,18 @@ export function CutListTool() {
           </table>
         ) : null}
         {c?.problem?.public ? <p className="cut-warn" role="status">{c.problem.public}</p> : null}
+        {onBench ? (
+          <Link className={onBench.img ? 'cut-bench' : 'cut-bench no-img'} href={`/shop/${onBench.slug}`}>
+            {onBench.img ? <img src={onBench.img} alt="" /> : null}
+            <span className="cut-bench-text">
+              <b>{onBench.ready ? 'This one’s already made' : 'This one’s in the shop'}</b>
+              <span>
+                {onBench.title}, {money(onBench.price)}. {onBench.ready ? 'Ready to ship.' : onBench.leadTime ? `${onBench.leadTime.replace(/\.$/, '')}.` : 'Made to order at the listed price.'}
+              </span>
+            </span>
+            <span className="cut-bench-go">See it</span>
+          </Link>
+        ) : null}
         <div className="sheet-foot">
           <span>{c ? `Outside ${x2(c.outside)} in. Miters 45°, splined.${c.float ? ' No glass, mat or backing.' : ''}` : 'Miters 45°, splined.'}</span>
         </div>
