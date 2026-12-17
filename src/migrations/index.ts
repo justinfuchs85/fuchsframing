@@ -8,6 +8,7 @@ import * as migration_20261216_190456_quote_review from './20261216_190456_quote
 import * as migration_20261216_192021_optional_quote_email from './20261216_192021_optional_quote_email';
 import * as migration_20261216_211046_frame_dims from './20261216_211046_frame_dims';
 import * as migration_20261217_121724_pricing from './20261217_121724_pricing';
+import * as migration_20261217_132952_work_order from './20261217_132952_work_order';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261217_121724_pricing.up,
     down: migration_20261217_121724_pricing.down,
-    name: '20261217_121724_pricing'
+    name: '20261217_121724_pricing',
+  },
+  {
+    up: migration_20261217_132952_work_order.up,
+    down: migration_20261217_132952_work_order.down,
+    name: '20261217_132952_work_order'
   },
 ];

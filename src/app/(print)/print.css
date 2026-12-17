@@ -1,0 +1,88 @@
+/* Work order: one Letter sheet, ink first, prints well in black and white. */
+@page { size: letter portrait; margin: 0.4in; }
+
+.wo-body { background: #e9e4da; margin: 0; font-size: 10.5pt; line-height: 1.4; color: var(--ink); }
+.wo-bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 20px; background: var(--ink); color: var(--paper); font-size: 13px; }
+.wo-bar a { color: var(--paper); }
+.wo-bar .btn { min-height: 36px; background: var(--paper); color: var(--ink); border-color: var(--paper); }
+
+.wo-sheet { width: 7.7in; min-height: 10.2in; margin: 24px auto; padding: 0.35in; background: #fff; box-shadow: 0 10px 40px -20px rgba(0, 0, 0, 0.5); }
+.wo-sheet h1, .wo-sheet h2 { margin: 0; }
+.wo-sheet .mono, .wo-dl dd.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.wo-small { font-size: 8pt; color: var(--ink-3); }
+
+/* title block, like the corner of a drawing sheet */
+.wo-head { display: grid; grid-template-columns: 1fr auto auto; gap: 18px; align-items: center; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+.wo-brand { display: flex; align-items: center; gap: 10px; }
+.wo-word { font-family: var(--serif); font-size: 17pt; line-height: 1; }
+.wo-title { text-align: right; }
+.wo-title h1 { font-family: var(--serif); font-weight: 400; font-size: 20pt; line-height: 1; }
+.wo-num { font-family: var(--mono); font-size: 12pt; margin-top: 4px; }
+.wo-priority { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 1.15in; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 6px; }
+.wo-priority span { font-size: 7.5pt; color: inherit; opacity: 0.75; }
+.wo-priority b { font-family: var(--serif); font-size: 18pt; font-weight: 500; line-height: 1.1; }
+.wo-priority.p-rush { background: var(--ember); border-color: var(--ember); color: #fff; }
+.wo-priority.p-high { background: var(--ink); color: #fff; }
+.wo-priority.p-low { color: var(--ink-3); border-color: var(--ink-3); }
+
+.wo-dates { display: grid; grid-template-columns: 1fr 1.5fr 0.9fr 1fr 0.8fr; border-bottom: 1px solid var(--line-2); }
+.wo-dates > div { padding: 5px 8px 5px 0; display: flex; flex-direction: column; }
+.wo-dates > div + div { padding-left: 10px; border-left: 1px solid var(--line); }
+.wo-dates span, .wo-dl dt { font-size: 7.5pt; color: var(--ink-3); }
+.wo-dates b { font-size: 10.5pt; font-weight: 600; }
+
+.wo-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.wo-box { border: 1px solid var(--line-2); border-radius: 6px; padding: 9px 11px; break-inside: avoid; }
+.wo-box h2, .wo-h { font-family: var(--sans); font-size: 9pt; font-weight: 700; margin: 0 0 5px; }
+.wo-h { margin-top: 12px; }
+.wo-dl { margin: 0; }
+.wo-dl > div { display: grid; grid-template-columns: 0.85in 1fr; gap: 8px; padding: 1px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.wo-dl > div:first-child { border-top: 0; }
+.wo-dl dd { margin: 0; font-size: 9.5pt; }
+.wo-pre { white-space: pre-line; margin: 0; font-size: 9.5pt; }
+.wo-blank { display: inline-block; height: 1.05em; border-bottom: 1px solid var(--line-2); vertical-align: bottom; }
+
+.wo-main { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; margin-top: 10px; align-items: start; }
+.wo-left { display: flex; flex-direction: column; gap: 10px; }
+.wo-left .wo-h { margin-top: 2px; }
+.wo-right { display: flex; flex-direction: column; align-items: center; gap: 2px; break-inside: avoid; }
+.wo-right .drawing { width: 100%; max-width: 3.4in; max-height: 3.5in; }
+.wo-right .drawing-section { max-width: 2.9in; max-height: 1.6in; }
+.wo-bottom { display: grid; grid-template-columns: 0.68fr 1.32fr; gap: 14px; margin-top: 10px; }
+.wo-photo { margin: 0; text-align: center; }
+.wo-photo img { max-height: 1.4in; max-width: 100%; border: 1px solid var(--line-2); border-radius: 4px; display: inline-block; }
+.wo-photo figcaption { font-size: 7.5pt; color: var(--ink-3); }
+.wo-warn { margin: 14px 0; padding: 10px; border: 1px dashed var(--line-2); border-radius: 6px; }
+
+.wo-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+.wo-table td.mono, .wo-table td.r { white-space: nowrap; }
+.wo-table th { text-align: left; font-size: 7.5pt; font-weight: 600; color: var(--ink-3); border-bottom: 1.5px solid var(--ink); padding: 3px 6px 3px 0; }
+.wo-table td { padding: 2px 6px 2px 0; border-bottom: 1px solid var(--line); }
+.wo-table .r { text-align: right; }
+.wo-table .ck { text-align: center; width: 0.45in; }
+
+.wo-check { display: inline-block; width: 11px; height: 11px; border: 1.3px solid var(--ink); border-radius: 2px; vertical-align: -1px; }
+.wo-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.wo-notes .wo-box { min-height: 0.5in; }
+.wo-lines span { display: block; height: 14px; border-bottom: 1px solid var(--line); }
+
+.wo-steps { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 16px; font-size: 8.5pt; }
+.wo-steps li { break-inside: avoid; display: grid; grid-template-columns: 16px 1fr 0.4in; gap: 6px; align-items: center; padding: 1.5px 0; border-top: 1px solid var(--line); }
+.wo-steps li { border-top: 0; border-bottom: 1px solid var(--line); }
+.wo-init { border-bottom: 1px solid var(--line-2); height: 12px; }
+
+.wo-qr { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 7.5pt; color: var(--ink-3); }
+.wo-qr div { width: 0.7in; height: 0.7in; flex: none; }
+.wo-qr svg { width: 100%; height: 100%; display: block; }
+
+.wo-foot { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--line-2); font-family: var(--mono); font-size: 7.5pt; color: var(--ink-3); }
+
+/* the drawings on paper: crisper lines, a little smaller type */
+.wo-sheet .drawing text { font-size: 10px; }
+
+@media print {
+  .wo-body { background: #fff; }
+  .wo-bar { display: none; }
+  .wo-sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

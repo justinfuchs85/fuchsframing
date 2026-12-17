@@ -20,7 +20,7 @@ async function shrinkPhoto(fd: FormData) {
   }
 }
 
-export function QuoteForm({ product, width, height, face, wood }: { product?: string; width?: string; height?: string; face?: string; wood?: string }) {
+export function QuoteForm({ product, width, height, face, wood, faceWidth, matBorder }: { product?: string; width?: string; height?: string; face?: string; wood?: string; faceWidth?: string; matBorder?: string }) {
   const [state, dispatch, pending] = useActionState<QuoteState, FormData>(submitQuote, {})
   const action = async (fd: FormData) => {
     await shrinkPhoto(fd)
@@ -58,6 +58,8 @@ export function QuoteForm({ product, width, height, face, wood }: { product?: st
         </div>
       </fieldset>
 
+      {faceWidth ? <input type="hidden" name="faceWidth" value={faceWidth} /> : null}
+      {matBorder ? <input type="hidden" name="matBorder" value={matBorder} /> : null}
       <div className="field-row">
         <label className="field">
           <span>Width (in)</span>

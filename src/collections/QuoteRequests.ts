@@ -15,7 +15,7 @@ export const QuoteRequests: CollectionConfig = {
   labels: { singular: 'Custom quote', plural: 'Custom quotes' },
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'artworkSize', 'woodPreference', 'status', 'quotedPrice', 'createdAt'],
+    defaultColumns: ['name', 'priority', 'readyBy', 'status', 'quotedPrice', 'artworkSize', 'createdAt'],
     group: 'Shop',
     description:
       'Requests from the Custom Framing form, plus quotes you write up yourself (Create New). To quote one: fill in the Your quote section, set status to "Quoted" and save. Then send the customer the review link.',
@@ -155,8 +155,21 @@ export const QuoteRequests: CollectionConfig = {
           ],
         },
         { name: 'quotedPrice', type: 'number', min: 0, admin: { description: 'USD, before tax' } },
+        {
+          name: 'priority',
+          type: 'select',
+          defaultValue: 'normal',
+          options: [
+            { label: 'Rush', value: 'rush' },
+            { label: 'High', value: 'high' },
+            { label: 'Normal', value: 'normal' },
+            { label: 'Low', value: 'low' },
+          ],
+          admin: { description: 'Printed big on the work order' },
+        },
       ],
     },
+    { name: 'workOrder', type: 'ui', admin: { components: { Field: '/components/admin/WorkOrderButton#WorkOrderButton' } } },
     { name: 'priceCheck', type: 'ui', admin: { components: { Field: '/components/admin/PriceCheck#PriceCheck' } } },
     {
       name: 'reviewUrl',
@@ -180,6 +193,33 @@ export const QuoteRequests: CollectionConfig = {
             { name: 'frameType', type: 'select', options: FRAME_TYPES },
             { name: 'finalSize', type: 'text', admin: { description: 'Starts as the size they sent. Width x height, inches' } },
             { name: 'quotedWood', label: 'Wood', type: 'select', options: WOODS, admin: { description: 'Starts as the wood they picked' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'faceWidth',
+              label: 'Face width',
+              type: 'select',
+              defaultValue: '1.5',
+              options: [
+                { label: '1 in', value: '1' },
+                { label: '1½ in', value: '1.5' },
+                { label: '2 in', value: '2' },
+              ],
+            },
+            {
+              name: 'matBorder',
+              label: 'Mat',
+              type: 'select',
+              defaultValue: '0',
+              options: [
+                { label: 'No mat', value: '0' },
+                { label: '2 in border', value: '2' },
+                { label: '3 in border', value: '3' },
+              ],
+            },
           ],
         },
         {

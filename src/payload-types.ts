@@ -332,6 +332,10 @@ export interface QuoteRequest {
    */
   quotedPrice?: number | null;
   /**
+   * Printed big on the work order
+   */
+  priority?: ('rush' | 'high' | 'normal' | 'low') | null;
+  /**
    * Shows the customer every detail of the quote with a button to pay. Send this instead of the Stripe link.
    */
   reviewUrl?: string | null;
@@ -348,6 +352,8 @@ export interface QuoteRequest {
    * Starts as the wood they picked
    */
   quotedWood?: ('walnut' | 'cherry' | 'oak' | 'maple' | 'other') | null;
+  faceWidth?: ('1' | '1.5' | '2') | null;
+  matBorder?: ('0' | '2' | '3') | null;
   /**
    * When it ships, or is ready for pickup
    */
@@ -613,11 +619,14 @@ export interface OrdersSelect<T extends boolean = true> {
 export interface QuoteRequestsSelect<T extends boolean = true> {
   status?: T;
   quotedPrice?: T;
+  priority?: T;
   reviewUrl?: T;
   quoteTitle?: T;
   frameType?: T;
   finalSize?: T;
   quotedWood?: T;
+  faceWidth?: T;
+  matBorder?: T;
   readyBy?: T;
   quoteDetails?: T;
   paymentLink?: T;

@@ -115,6 +115,16 @@ export function PricingCalculator() {
               </span>
             </div>
           </div>
+          <p style={{ margin: '0 0 14px' }}>
+            <a
+              className="ff-print"
+              target="_blank"
+              rel="noreferrer"
+              href={`/work-order?${new URLSearchParams({ w: String(W), h: String(H), wood, face: String(face), mat: String(mat), ship: ship ? '1' : '0', batch: String(batch) })}`}
+            >
+              Print a work order for this frame
+            </a>
+          </p>
           <table className="ff-table">
             <tbody>
               {r.lines.map((l) => (
@@ -205,4 +215,5 @@ const CSS = `
 .ff-grid td:not(:first-child), .ff-grid th:not(:first-child) { text-align: right; }
 .ff-table .ff-sub td { font-weight: 700; border-top: 1px solid var(--theme-elevation-300); }
 .ff-h { margin: 28px 0 4px; }
+.ff-print { display: inline-flex; padding: 8px 14px; border-radius: 8px; background: var(--theme-elevation-900); color: var(--theme-elevation-0); font-weight: 600; font-size: 13px; text-decoration: none; }
 `

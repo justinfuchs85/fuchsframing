@@ -3,53 +3,20 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { inches } from '@/lib/format'
 
-// Shop numbers, all in inches. Change these if the shop changes.
-const THICK = 0.75 // stock thickness
-const RABBET = 0.25 // rabbet width: how far the frame laps over the edge of what it holds
-const RABBET_DEPTH = 0.375
-const MAT_OVERLAP = 0.125 // a mat window covers ⅛ in of the art on each side
+import { calc, MAT_OVERLAP, RABBET, RABBET_DEPTH, THICK, WOODS, woodOf, x2, type Calc, type WoodKey } from '@/lib/cutlist'
+
 const FACES = [1, 1.5, 2]
 const MATS = [0, 2, 3]
 const MIN = 4
 const MAX = 48
 
-// Real wood photos (CC0 Poly Haven scans, graded to an oil finish). Splines are cut from a contrasting species.
-type WoodKey = 'walnut' | 'cherry' | 'oak' | 'maple'
-const WOODS: { key: WoodKey; label: string; tint: string; spline: WoodKey }[] = [
-  { key: 'walnut', label: 'Walnut', tint: '#5c3c29', spline: 'maple' },
-  { key: 'cherry', label: 'Cherry', tint: '#b26e46', spline: 'walnut' },
-  { key: 'oak', label: 'Red Oak', tint: '#b88256', spline: 'walnut' },
-  { key: 'maple', label: 'Maple', tint: '#e0be92', spline: 'walnut' },
-]
-const woodOf = (k: WoodKey) => WOODS.find((w) => w.key === k)!
-
 // Sketches that take turns in the art opening. Ink only, transparent, in /public/sketches.
 const SKETCHES = ['beaver', 'raccoon', 'owl', 'bear', 'hedgehog', 'fox', 'squirrel', 'deer']
-
-type Calc = {
-  wood: WoodKey
-  art: [number, number]
-  face: number
-  mat: number
-  matOpening: [number, number] | null
-  fits: [number, number] // what sits in the rabbet: the art, or the mat around it
-  sight: [number, number]
-  outside: [number, number]
-}
-
-function calc(w: number, h: number, face: number, mat: number, wood: WoodKey): Calc {
-  const matOpening: [number, number] | null = mat ? [w - 2 * MAT_OVERLAP, h - 2 * MAT_OVERLAP] : null
-  const fits: [number, number] = matOpening ? [matOpening[0] + 2 * mat, matOpening[1] + 2 * mat] : [w, h]
-  const sight: [number, number] = [fits[0] - 2 * RABBET, fits[1] - 2 * RABBET]
-  const outside: [number, number] = [sight[0] + 2 * face, sight[1] + 2 * face]
-  return { wood, art: [w, h], face, mat, matOpening, fits, sight, outside }
-}
 
 const num = (s: string) => {
   const n = parseFloat(s.replace(',', '.'))
   return Number.isFinite(n) ? n : NaN
 }
-const x2 = (a: [number, number]) => `${inches(a[0])} × ${inches(a[1])}`
 
 export function CutListTool() {
   const [w, setW] = useState('11')
@@ -213,7 +180,7 @@ function Balloon({ x, y, tx, ty, l }: { x: number; y: number; tx: number; ty: nu
 
 /* ---------------- Front view ---------------- */
 
-function FrontView({ c, sketch }: { c: Calc; sketch: string | null }) {
+export function FrontView({ c, sketch }: { c: Calc; sketch: string | null }) {
   const s = Math.min(260 / c.outside[0], 300 / c.outside[1])
   const W = c.outside[0] * s
   const H = c.outside[1] * s
@@ -319,7 +286,7 @@ function FrontView({ c, sketch }: { c: Calc; sketch: string | null }) {
 
 /* ---------------- Section A–A ---------------- */
 
-function SectionView({ c }: { c: Calc }) {
+export function SectionView({ c }: { c: Calc }) {
   const S = 84 // drawing units per inch: enlarged so the profile reads
   const F = c.face * S
   const T = THICK * S

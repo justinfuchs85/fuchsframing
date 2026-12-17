@@ -45,7 +45,7 @@ export default async function Custom({ searchParams }: { searchParams: Promise<{
             <h2>Quote request</h2>
             <span>Measure the art, not the old frame</span>
           </div>
-          <QuoteForm product={product} width={clean(sp.w)} height={clean(sp.h)} wood={['walnut', 'cherry', 'oak', 'maple'].includes(sp.wood || '') ? sp.wood : undefined} face={clean(sp.w) ? face : undefined} />
+          <QuoteForm product={product} faceWidth={clean(sp.w) && ['1', '1.5', '2'].includes(sp.face || '') ? sp.face : undefined} matBorder={clean(sp.w) ? (['2', '3'].includes(sp.mat || '') ? sp.mat : '0') : undefined} width={clean(sp.w)} height={clean(sp.h)} wood={['walnut', 'cherry', 'oak', 'maple'].includes(sp.wood || '') ? sp.wood : undefined} face={clean(sp.w) ? face : undefined} />
         </div>
       </div>
     </div>

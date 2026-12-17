@@ -44,6 +44,9 @@ export async function submitQuote(_prev: QuoteState, form: FormData): Promise<Qu
       artworkType: (form.get('artworkType') as any) || 'unsure',
       artworkSize: w && h ? `${w} x ${h} in` : '',
       woodPreference: (form.get('wood') as any) || 'help',
+      // carried over from the cut list on the homepage, when they came from there
+      faceWidth: (['1', '1.5', '2'].includes(String(form.get('faceWidth'))) ? String(form.get('faceWidth')) : '1.5') as any,
+      matBorder: (['0', '2', '3'].includes(String(form.get('matBorder'))) ? String(form.get('matBorder')) : '0') as any,
       neededBy: String(form.get('neededBy') || ''),
       pickup: form.get('pickup') === 'on',
       message: product ? `[Asked from product: ${product}]\n${message}` : message,
