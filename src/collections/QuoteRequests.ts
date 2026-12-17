@@ -218,6 +218,32 @@ export const QuoteRequests: CollectionConfig = {
                 { label: 'No mat', value: '0' },
                 { label: '2 in border', value: '2' },
                 { label: '3 in border', value: '3' },
+                { label: 'Custom, fit a frame size', value: 'custom' },
+              ],
+              admin: { description: 'Standard borders unless you or the customer want a specific frame size' },
+            },
+          ],
+        },
+        {
+          type: 'row',
+          admin: { condition: (_, sib) => sib?.matBorder === 'custom' },
+          fields: [
+            {
+              name: 'matFrameSize',
+              label: 'Frame size to fit',
+              type: 'text',
+              admin: { description: 'What the frame holds, the outside of the mat. Width x height, e.g. 16x20. The borders work out from the art size.' },
+            },
+            {
+              name: 'matWeight',
+              label: 'Bottom weighting',
+              type: 'select',
+              defaultValue: '0',
+              options: [
+                { label: 'Even top and bottom', value: '0' },
+                { label: '¼ in heavier bottom', value: '0.25' },
+                { label: '½ in heavier bottom', value: '0.5' },
+                { label: '1 in heavier bottom', value: '1' },
               ],
             },
           ],
@@ -262,6 +288,7 @@ export const QuoteRequests: CollectionConfig = {
           fields: [
             { name: 'artworkType', type: 'select', options: ARTWORK_TYPES },
             { name: 'artworkSize', type: 'text', admin: { description: 'Width x height, inches' } },
+            { name: 'frameSize', label: 'Frame size they asked for', type: 'text', admin: { description: 'Blank means size it to the art' } },
             { name: 'woodPreference', type: 'select', options: [...WOODS, { label: 'Help me choose', value: 'help' }] },
           ],
         },

@@ -2,7 +2,7 @@ import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import QRCode from 'qrcode'
 import { payloadClient } from '@/lib/payload'
-import { calc, isWood, parts, woodOf, x2, type Calc } from '@/lib/cutlist'
+import { calc, isWood, matFromQuote, matLabel, parts, woodOf, x2, type Calc } from '@/lib/cutlist'
 import { inches, money } from '@/lib/format'
 import { ARTWORK_TYPES, FRAME_TYPES } from '@/lib/quoteSummary'
 import { parseSize, priceFrame, toRates } from '@/lib/pricing'
@@ -12,7 +12,7 @@ import { PrintBar } from './PrintBar'
 
 export const dynamic = 'force-dynamic'
 
-type SP = { quote?: string; w?: string; h?: string; wood?: string; face?: string; mat?: string; ship?: string; batch?: string }
+type SP = { quote?: string; w?: string; h?: string; wood?: string; face?: string; mat?: string; ship?: string; batch?: string; fw?: string; fh?: string; wt?: string }
 
 const PRIORITY: Record<string, string> = { rush: 'Rush', high: 'High', normal: 'Normal', low: 'Low' }
 const STEPS = [
@@ -55,10 +55,12 @@ export default async function WorkOrder({ searchParams }: { searchParams: Promis
   const woodRaw = q ? q.quotedWood || q.woodPreference : sp.wood
   const wood = isWood(woodRaw) ? woodRaw : null
   const face = +(q ? q.faceWidth : sp.face) || 1.5
-  const mat = +(q ? q.matBorder : sp.mat) || 0
+  // standard mat unless the quote (or the calculator link) asks for one sized to a frame
+  const fromLink = sp.mat === 'custom' && sp.fw && sp.fh ? { size: [+sp.fw, +sp.fh] as [number, number], weight: +(sp.wt || 0) || 0 } : null
+  const { mat, fit } = q ? matFromQuote(q) : { mat: sp.mat === 'custom' ? 0 : +(sp.mat || 0) || 0, fit: fromLink }
   const ship = q ? !q.pickup : sp.ship === '1'
-  const c: Calc | null = size && wood && size[0] > 0 && size[1] > 0 ? calc(size[0], size[1], face, mat, wood) : null
-  const est = c ? priceFrame({ w: size![0], h: size![1], face, mat, wood: wood!, ship, batch: q ? 1 : +(sp.batch || 1) || 1 }, pricing) : null
+  const c: Calc | null = size && wood && size[0] > 0 && size[1] > 0 ? calc(size[0], size[1], face, mat, wood, fit) : null
+  const est = c ? priceFrame({ w: size![0], h: size![1], face, mat, fit, wood: wood!, ship, batch: q ? 1 : +(sp.batch || 1) || 1 }, pricing) : null
 
   const number = q ? `Q-${String(q.id).padStart(4, '0')}` : 'Walk-in'
   const adminUrl = q ? `${site}/admin/collections/quote-requests/${q.id}` : `${site}/admin/globals/pricing`
@@ -122,9 +124,10 @@ export default async function WorkOrder({ searchParams }: { searchParams: Promis
               <div><dt>Wood</dt><dd>{wood ? `${woodOf(wood).label}, ${woodOf(woodOf(wood).spline).label.toLowerCase()} splines` : <Blank />}</dd></div>
               <div><dt>Art size</dt><dd className="mono">{c ? `${x2(c.art)} in` : q?.artworkSize || <Blank />}</dd></div>
               <div><dt>Face width</dt><dd className="mono">{inches(face)} in</dd></div>
-              <div><dt>Mat</dt><dd className="mono">{c?.matOpening ? `${mat} in border, ${x2(c.matOpening)} window` : 'None'}</dd></div>
+              <div><dt>Mat</dt><dd className="mono">{c ? matLabel(c) : 'None'}</dd></div>
               <div><dt>Outside</dt><dd className="mono"><b>{c ? `${x2(c.outside)} in` : '—'}</b></dd></div>
             </dl>
+            {c?.problem ? <p className="wo-flag"><b>Check first.</b> {c.problem.text}</p> : null}
           </div>
         {/* ---- cut list ---- */}
         {c ? (

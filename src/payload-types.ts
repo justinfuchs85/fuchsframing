@@ -353,7 +353,15 @@ export interface QuoteRequest {
    */
   quotedWood?: ('walnut' | 'cherry' | 'oak' | 'maple' | 'other') | null;
   faceWidth?: ('1' | '1.5' | '2') | null;
-  matBorder?: ('0' | '2' | '3') | null;
+  /**
+   * Standard borders unless you or the customer want a specific frame size
+   */
+  matBorder?: ('0' | '2' | '3' | 'custom') | null;
+  /**
+   * What the frame holds, the outside of the mat. Width x height, e.g. 16x20. The borders work out from the art size.
+   */
+  matFrameSize?: string | null;
+  matWeight?: ('0' | '0.25' | '0.5' | '1') | null;
   /**
    * When it ships, or is ready for pickup
    */
@@ -379,6 +387,10 @@ export interface QuoteRequest {
    * Width x height, inches
    */
   artworkSize?: string | null;
+  /**
+   * Blank means size it to the art
+   */
+  frameSize?: string | null;
   woodPreference?: ('walnut' | 'cherry' | 'oak' | 'maple' | 'other' | 'help') | null;
   neededBy?: string | null;
   pickup?: boolean | null;
@@ -627,6 +639,8 @@ export interface QuoteRequestsSelect<T extends boolean = true> {
   quotedWood?: T;
   faceWidth?: T;
   matBorder?: T;
+  matFrameSize?: T;
+  matWeight?: T;
   readyBy?: T;
   quoteDetails?: T;
   paymentLink?: T;
@@ -637,6 +651,7 @@ export interface QuoteRequestsSelect<T extends boolean = true> {
   phone?: T;
   artworkType?: T;
   artworkSize?: T;
+  frameSize?: T;
   woodPreference?: T;
   neededBy?: T;
   pickup?: T;

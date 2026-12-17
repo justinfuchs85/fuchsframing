@@ -53,6 +53,8 @@
 .wo-photo img { max-height: 1.4in; max-width: 100%; border: 1px solid var(--line-2); border-radius: 4px; display: inline-block; }
 .wo-photo figcaption { font-size: 7.5pt; color: var(--ink-3); }
 .wo-warn { margin: 14px 0; padding: 10px; border: 1px dashed var(--line-2); border-radius: 6px; }
+.wo-flag { margin: 8px 0 0; padding: 7px 9px; border: 1.5px solid var(--ember, #E8724A); border-radius: 5px; font-size: 8.5pt; line-height: 1.4; }
+.wo-flag b { color: var(--accent); }
 
 .wo-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
 .wo-table td.mono, .wo-table td.r { white-space: nowrap; }

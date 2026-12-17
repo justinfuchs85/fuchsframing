@@ -1,3 +1,4 @@
+import { calc, parseSize, type MatFit } from './cutlist'
 // Frame pricing: real material cost + your time + fees + a profit margin, checked against the market.
 // Pure functions, shared by the admin calculator and the quote/product price checks.
 
@@ -38,6 +39,7 @@ export type PriceInput = {
   h: number // art height, in
   face: number // face width, in
   mat: number // mat border, in (0 = none)
+  fit?: MatFit | null // custom mat sized to this frame size; overrides mat
   wood: WoodKey
   ship: boolean
   batch: number // frames made together (1 = custom one-off)
@@ -72,11 +74,12 @@ export function toRates(raw: any): Rates {
 }
 
 export function priceFrame(input: PriceInput, r: Rates): PriceResult {
-  const { w, h, face, mat, wood, ship } = input
+  const { w, h, face, wood, ship } = input
   const batch = Math.max(1, Math.round(input.batch || 1))
-  const fits: [number, number] = mat ? [w - 2 * MAT_OVERLAP + 2 * mat, h - 2 * MAT_OVERLAP + 2 * mat] : [w, h]
-  const sight: [number, number] = [fits[0] - 2 * RABBET, fits[1] - 2 * RABBET]
-  const outside: [number, number] = [sight[0] + 2 * face, sight[1] + 2 * face]
+  // same geometry as the cut list, so the price and the work order never disagree
+  const g = calc(w, h, face, input.mat, wood, input.fit)
+  const { fits, outside } = g
+  const mat = g.matOpening ? g.mat : 0
 
   // four pieces at their long points, ripped a little wide, plus waste
   const stickInches = 2 * (outside[0] + outside[1])
@@ -116,10 +119,7 @@ export function priceFrame(input: PriceInput, r: Rates): PriceResult {
 }
 
 /** "8x10", "11 × 14", "12.375x12.375 in" → [w, h] */
-export function parseSize(s?: string | null): [number, number] | null {
-  const m = String(s || '').match(/(\d+(?:\.\d+)?)\s*(?:"|in)?\s*[x×by]+\s*(\d+(?:\.\d+)?)/i)
-  return m ? [+m[1], +m[2]] : null
-}
+export { parseSize }
 
 export const STANDARD_SIZES: [number, number][] = [
   [5, 7],

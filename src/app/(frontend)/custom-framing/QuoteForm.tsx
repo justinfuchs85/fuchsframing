@@ -20,7 +20,7 @@ async function shrinkPhoto(fd: FormData) {
   }
 }
 
-export function QuoteForm({ product, width, height, face, wood, faceWidth, matBorder }: { product?: string; width?: string; height?: string; face?: string; wood?: string; faceWidth?: string; matBorder?: string }) {
+export function QuoteForm({ product, width, height, face, wood, faceWidth, matBorder, frameSize }: { product?: string; width?: string; height?: string; face?: string; wood?: string; faceWidth?: string; matBorder?: string; frameSize?: string }) {
   const [state, dispatch, pending] = useActionState<QuoteState, FormData>(submitQuote, {})
   const action = async (fd: FormData) => {
     await shrinkPhoto(fd)
@@ -80,6 +80,12 @@ export function QuoteForm({ product, width, height, face, wood, faceWidth, matBo
           </select>
         </label>
       </div>
+
+      <label className="field">
+        <span>Frame size, if you have one in mind (optional)</span>
+        <input name="frameSize" placeholder="e.g. 16 x 20" defaultValue={frameSize} aria-describedby="frame-size-help" />
+        <small id="frame-size-help" className="field-help">Leave it blank and I will size the frame to your art, with a standard mat if you want one. Fill it in if the frame needs to be a set size, and the mat will fill the space around the art.</small>
+      </label>
 
       <label className="field upload">
         <span>A photo of the piece (optional, helps a lot)</span>

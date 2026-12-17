@@ -310,6 +310,10 @@ p { margin: 0 0 1em; }
 .cut-inputs legend, .cut-inputs .field > span { font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; display: block; }
 .cut-inputs input { font-family: var(--mono); font-size: 15px; padding: 10px 12px; width: 100%; }
 .cut-inputs input[aria-invalid='true'] { border-color: #a1301b; }
+.field-help { display: block; margin-top: 6px; font-size: 0.8rem; line-height: 1.45; color: var(--ink-3); }
+.cut-inputs .wide, .cut-hint { grid-column: 1 / -1; }
+.cut-hint { margin: -6px 0 0; font-size: 0.8rem; color: var(--ink-3); line-height: 1.45; }
+.cut-warn { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--paper); font-size: 0.85rem; line-height: 1.45; color: var(--ink); }
 .seg { display: flex; border: 1px solid var(--line-2); border-radius: var(--r-sm); overflow: hidden; background: var(--paper); }
 .seg button { flex: 1; border: 0; background: none; padding: 0 10px; white-space: nowrap; min-height: 44px; font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
 .seg button + button { border-left: 1px solid var(--line-2); }

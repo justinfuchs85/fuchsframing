@@ -1,6 +1,7 @@
 'use client'
 import { useAllFormFields } from '@payloadcms/ui'
 import { useEffect, useMemo, useState } from 'react'
+import { calc, matLabel } from '../../lib/cutlist'
 import { parseSize, priceFrame, STANDARD_SIZES, toRates, WOOD_LABELS, type PriceResult, type WoodKey } from '../../lib/pricing'
 
 const money = (v: number, cents = true) => `${v < 0 ? '−' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 })}`
@@ -27,7 +28,10 @@ export function PricingCalculator() {
   const [w, setW] = useState('11')
   const [h, setH] = useState('14')
   const [face, setFace] = useState(1.5)
-  const [mat, setMat] = useState(0)
+  const [mat, setMat] = useState(0) // -1 = custom, sized to a frame
+  const [fw, setFw] = useState('')
+  const [fh, setFh] = useState('')
+  const [wt, setWt] = useState(0)
   const [wood, setWood] = useState<WoodKey>('walnut')
   const [ship, setShip] = useState(false)
   const [batch, setBatch] = useState(1)
@@ -38,7 +42,12 @@ export function PricingCalculator() {
     if (q.get('w')) setW(q.get('w')!)
     if (q.get('h')) setH(q.get('h')!)
     if (q.get('face')) setFace(+q.get('face')! || 1.5)
-    if (q.get('mat')) setMat(+q.get('mat')! || 0)
+    if (q.get('mat') === 'custom') {
+      setMat(-1)
+      setFw(q.get('fw') || '')
+      setFh(q.get('fh') || '')
+      setWt(+(q.get('wt') || 0) || 0)
+    } else if (q.get('mat')) setMat(+q.get('mat')! || 0)
     if (q.get('wood') && WOODS.includes(q.get('wood') as WoodKey)) setWood(q.get('wood') as WoodKey)
     if (q.get('ship')) setShip(q.get('ship') === '1')
   }, [])
@@ -46,7 +55,11 @@ export function PricingCalculator() {
   const W = parseFloat(w)
   const H = parseFloat(h)
   const valid = W > 0 && H > 0 && W <= 60 && H <= 60
-  const r = valid ? priceFrame({ w: W, h: H, face, mat, wood, ship, batch }, rates) : null
+  const FW = parseFloat(fw)
+  const FH = parseFloat(fh)
+  const fit = mat === -1 && FW > 0 && FH > 0 ? { size: [FW, FH] as [number, number], weight: wt } : null
+  const r = valid ? priceFrame({ w: W, h: H, face, mat: mat > 0 ? mat : 0, fit, wood, ship, batch }, rates) : null
+  const g = valid ? calc(W, H, face, mat > 0 ? mat : 0, wood, fit) : null
 
   const [products, setProducts] = useState<any[]>([])
   useEffect(() => {
@@ -82,8 +95,24 @@ export function PricingCalculator() {
             <option value={0}>None</option>
             <option value={2}>2 in border</option>
             <option value={3}>3 in border</option>
+            <option value={-1}>Custom, fit a frame size</option>
           </select>
         </label>
+        {mat === -1 ? (
+          <>
+            <label>Frame width (in)<input value={fw} inputMode="decimal" placeholder="16" onChange={(e) => setFw(e.target.value)} /></label>
+            <label>Frame height (in)<input value={fh} inputMode="decimal" placeholder="20" onChange={(e) => setFh(e.target.value)} /></label>
+            <label>
+              Bottom weighting
+              <select value={wt} onChange={(e) => setWt(+e.target.value)}>
+                <option value={0}>Even</option>
+                <option value={0.25}>¼ in heavier</option>
+                <option value={0.5}>½ in heavier</option>
+                <option value={1}>1 in heavier</option>
+              </select>
+            </label>
+          </>
+        ) : null}
         <label>
           Delivery
           <select value={ship ? '1' : '0'} onChange={(e) => setShip(e.target.value === '1')}>
@@ -120,7 +149,7 @@ export function PricingCalculator() {
               className="ff-print"
               target="_blank"
               rel="noreferrer"
-              href={`/work-order?${new URLSearchParams({ w: String(W), h: String(H), wood, face: String(face), mat: String(mat), ship: ship ? '1' : '0', batch: String(batch) })}`}
+              href={`/work-order?${new URLSearchParams({ w: String(W), h: String(H), wood, face: String(face), ...(fit ? { mat: 'custom', fw: String(FW), fh: String(FH), wt: String(wt) } : { mat: String(Math.max(0, mat)) }), ship: ship ? '1' : '0', batch: String(batch) })}`}
             >
               Print a work order for this frame
             </a>
@@ -144,8 +173,9 @@ export function PricingCalculator() {
 
       <h4 className="ff-h">Standard sizes</h4>
       <p className="ff-muted">
-        {face} in face, {mat ? `${mat} in mat` : 'no mat'}, {ship ? 'shipped' : 'pickup'}, batch of {batch}. Color shows where each lands against the market.
+        {face} in face, {g ? matLabel(g).toLowerCase() : 'no mat'}, {ship ? 'shipped' : 'pickup'}, batch of {batch}. Color shows where each lands against the market.
       </p>
+          {g?.problem ? <p className="ff-flag"><b>Check first.</b> {g.problem.text}</p> : null}
       <table className="ff-table ff-grid">
         <thead>
           <tr><th>Art size</th>{WOODS.map((k) => <th key={k}>{WOOD_LABELS[k]}</th>)}</tr>
@@ -155,7 +185,7 @@ export function PricingCalculator() {
             <tr key={`${sw}x${sh}`}>
               <td>{sw} × {sh}</td>
               {WOODS.map((k) => {
-                const p = priceFrame({ w: sw, h: sh, face, mat, wood: k, ship, batch }, rates)
+                const p = priceFrame({ w: sw, h: sh, face, mat: Math.max(0, mat), wood: k, ship, batch }, rates)
                 const t = marketTone(p.market.position)
                 return <td key={k} style={{ color: t.fg }} title={`${money(p.perHour)}/hr · market ${money(p.market.low, false)}–${money(p.market.high, false)}`}>{money(p.price, false)}</td>
               })}
@@ -199,6 +229,7 @@ export function PricingCalculator() {
 }
 
 const CSS = `
+.ff-flag { margin: 8px 0 12px; padding: 8px 12px; border: 1.5px solid #E8724A; border-radius: 8px; font-size: 13px; line-height: 1.45; }
 .ff-price { margin: 0 0 32px; padding: 24px; border: 1px solid var(--theme-elevation-150); border-radius: 12px; background: var(--theme-elevation-50); }
 .ff-price-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px; }
 .ff-price-inputs label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }

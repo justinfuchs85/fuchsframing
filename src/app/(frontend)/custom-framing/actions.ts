@@ -1,5 +1,6 @@
 'use server'
 import { payloadClient } from '@/lib/payload'
+import { parseSize } from '@/lib/cutlist'
 
 export type QuoteState = { ok?: boolean; error?: string }
 
@@ -16,6 +17,11 @@ export async function submitQuote(_prev: QuoteState, form: FormData): Promise<Qu
 
   const w = String(form.get('width') || '').trim()
   const h = String(form.get('height') || '').trim()
+  // a frame size means a mat sized to fit it; blank means size the frame to the art
+  const frameRaw = String(form.get('frameSize') || '').trim()
+  const frame = frameRaw ? parseSize(frameRaw) : null
+  if (frameRaw && (!frame || frame[0] < 4 || frame[1] < 4 || frame[0] > 72 || frame[1] > 72)) return { error: 'Write the frame size like 16 x 20, or leave it blank.' }
+  const frameSize = frame ? `${frame[0]} x ${frame[1]} in` : ''
   const payload = await payloadClient()
 
   let artworkPhoto: number | undefined
@@ -46,7 +52,9 @@ export async function submitQuote(_prev: QuoteState, form: FormData): Promise<Qu
       woodPreference: (form.get('wood') as any) || 'help',
       // carried over from the cut list on the homepage, when they came from there
       faceWidth: (['1', '1.5', '2'].includes(String(form.get('faceWidth'))) ? String(form.get('faceWidth')) : '1.5') as any,
-      matBorder: (['0', '2', '3'].includes(String(form.get('matBorder'))) ? String(form.get('matBorder')) : '0') as any,
+      matBorder: (frame ? 'custom' : ['0', '2', '3'].includes(String(form.get('matBorder'))) ? String(form.get('matBorder')) : '0') as any,
+      frameSize,
+      matFrameSize: frameSize,
       neededBy: String(form.get('neededBy') || ''),
       pickup: form.get('pickup') === 'on',
       message: product ? `[Asked from product: ${product}]\n${message}` : message,
@@ -61,7 +69,7 @@ export async function submitQuote(_prev: QuoteState, form: FormData): Promise<Qu
         to: process.env.NOTIFY_EMAIL,
         replyTo: email,
         subject: `Custom frame request from ${name}`,
-        text: `${name} <${email}>\nSize: ${doc.artworkSize || 'n/a'}\nWood: ${doc.woodPreference}\n\n${message}\n\n${process.env.NEXT_PUBLIC_SERVER_URL}/admin/collections/quote-requests/${doc.id}`,
+        text: `${name} <${email}>\nSize: ${doc.artworkSize || 'n/a'}${frameSize ? `\nFrame size: ${frameSize} (custom mat)` : ''}\nWood: ${doc.woodPreference}\n\n${message}\n\n${process.env.NEXT_PUBLIC_SERVER_URL}/admin/collections/quote-requests/${doc.id}`,
       })
       .catch((e: unknown) => payload.logger.error({ err: e }, 'Quote alert email failed'))
   }

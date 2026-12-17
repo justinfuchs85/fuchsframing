@@ -3,10 +3,11 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { inches } from '@/lib/format'
 
-import { calc, MAT_OVERLAP, RABBET, RABBET_DEPTH, THICK, WOODS, woodOf, x2, type Calc, type WoodKey } from '@/lib/cutlist'
+import { calc, MAT_OVERLAP, RABBET, RABBET_DEPTH, suggestFrame, THICK, WOODS, woodOf, x2, type Calc, type WoodKey } from '@/lib/cutlist'
 
 const FACES = [1, 1.5, 2]
-const MATS = [0, 2, 3]
+const FIT = -1 // the mat option that sizes the mat to a frame size instead of a standard border
+const MATS = [0, 2, 3, FIT]
 const MIN = 4
 const MAX = 48
 
@@ -24,6 +25,8 @@ export function CutListTool() {
   const [face, setFace] = useState(1.5)
   const [mat, setMat] = useState(0)
   const [wood, setWood] = useState<WoodKey>('walnut')
+  const [fw, setFw] = useState('')
+  const [fh, setFh] = useState('')
   // a different creature on each page load
   const [art, setArt] = useState(-1)
   useEffect(() => setArt(Math.floor(Math.random() * SKETCHES.length)), [])
@@ -33,10 +36,27 @@ export function CutListTool() {
   const okW = W >= MIN && W <= MAX
   const okH = H >= MIN && H <= MAX
   const valid = okW && okH
-  const c = useMemo(() => (valid ? calc(W, H, face, mat, wood) : null), [valid, W, H, face, mat, wood])
+  const FW = num(fw)
+  const FH = num(fh)
+  const fitting = mat === FIT
+  const okFrame = FW >= MIN && FW <= MAX + 12 && FH >= MIN && FH <= MAX + 12
+  const c = useMemo(
+    () => (valid ? calc(W, H, face, fitting ? 0 : mat, wood, fitting && okFrame ? { size: [FW, FH] } : null) : null),
+    [valid, W, H, face, mat, wood, fitting, okFrame, FW, FH],
+  )
+  const pickMat = (m: number) => {
+    // start the frame size at a common size that leaves room for a mat
+    if (m === FIT && !fw && valid) {
+      const [a, b] = suggestFrame(W, H)
+      setFw(String(a))
+      setFh(String(b))
+    }
+    setMat(m)
+  }
   const wd = woodOf(wood)
 
-  const quote = new URLSearchParams(valid ? { w: String(W), h: String(H), face: String(face), wood, ...(mat ? { mat: String(mat) } : {}) } : {}).toString()
+  const matQ: Record<string, string> = fitting ? (okFrame ? { mat: 'custom', fw: String(FW), fh: String(FH) } : {}) : mat ? { mat: String(mat) } : {}
+  const quote = new URLSearchParams(valid ? { w: String(W), h: String(H), face: String(face), wood, ...matQ } : {}).toString()
 
   return (
     <>
@@ -77,7 +97,20 @@ export function CutListTool() {
             <input inputMode="decimal" value={h} onChange={(e) => setH(e.target.value)} aria-invalid={!okH} />
           </label>
           <Seg legend="Face width" options={FACES} value={face} onChange={setFace} fmt={(f) => `${inches(f)} in`} />
-          <Seg legend="Mat border" options={MATS} value={mat} onChange={setMat} fmt={(m) => (m ? `${m} in` : 'None')} />
+          <Seg legend="Mat" options={MATS} value={mat} onChange={pickMat} fmt={(m) => (m === FIT ? 'Fit a frame' : m ? `${m} in` : 'None')} />
+          {fitting ? (
+            <>
+              <label className="field">
+                <span>Frame width (in)</span>
+                <input inputMode="decimal" value={fw} onChange={(e) => setFw(e.target.value)} aria-invalid={!okFrame} />
+              </label>
+              <label className="field">
+                <span>Frame height (in)</span>
+                <input inputMode="decimal" value={fh} onChange={(e) => setFh(e.target.value)} aria-invalid={!okFrame} />
+              </label>
+              <p className="cut-hint">The size the frame holds, like a 16 × 20 you already have a spot for. The mat fills the space around your art.</p>
+            </>
+          ) : null}
         </form>
         {c ? (
           <table className="cut-table">
@@ -101,6 +134,7 @@ export function CutListTool() {
             </tbody>
           </table>
         ) : null}
+        {c?.problem ? <p className="cut-warn" role="status">{c.problem.public}</p> : null}
         <div className="sheet-foot">
           <span>{c ? `Outside ${x2(c.outside)} in. Miters 45°, splined.` : 'Miters 45°, splined.'}</span>
         </div>
@@ -117,7 +151,7 @@ export function CutListTool() {
 
 function Seg<T extends number>({ legend, options, value, onChange, fmt }: { legend: string; options: T[]; value: T; onChange: (v: T) => void; fmt: (v: T) => string }) {
   return (
-    <fieldset className="field">
+    <fieldset className="field wide">
       <legend>{legend}</legend>
       <div className="seg">
         {options.map((o) => (
@@ -190,7 +224,8 @@ export function FrontView({ c, sketch }: { c: Calc; sketch: string | null }) {
   const y = 64
   const X = x + W
   const Y = y + H
-  const vbH = Y + 62
+  const b = c.borders
+  const vbH = Y + (c.custom && b ? 78 : 62)
 
   // spline keys, seen from the front as small wedges at each outside corner
   const k = Math.min(F * 0.62, 18)
@@ -203,6 +238,8 @@ export function FrontView({ c, sketch }: { c: Calc; sketch: string | null }) {
 
   const mo = c.matOpening ? { w: c.matOpening[0] * s, h: c.matOpening[1] * s } : null
   const inner = { x: x + F, y: y + F, w: W - 2 * F, h: H - 2 * F }
+  // the mat window sits where its borders put it: off center when the bottom is weighted
+  const win = mo && b ? { x: inner.x - R + b.side * s, y: inner.y - R + b.top * s, w: mo.w, h: mo.h } : null
   const ax = x + W * 0.3 // where section A–A cuts the top rail
   const tile = 22 * s // one photo tile covers about 22 in of board
   const id = `wd-${c.wood}`
@@ -215,7 +252,7 @@ export function FrontView({ c, sketch }: { c: Calc; sketch: string | null }) {
   )
 
   return (
-    <svg className="drawing" viewBox={`0 0 380 ${vbH}`} role="img" aria-label={`Front view, ${x2(c.outside)} inches outside${c.mat ? `, with a ${c.mat} inch mat` : ''}`}>
+    <svg className="drawing" viewBox={`0 0 380 ${vbH}`} role="img" aria-label={`Front view, ${x2(c.outside)} inches outside${b ? (c.custom ? `, with a mat fitted to a ${x2(c.fits)} frame` : `, with a ${inches(b.side)} inch mat`) : ''}`}>
       <defs>
         {grain('top', 0, x - tile * 0.13, y, c.wood)}
         {grain('bot', 0, x - tile * 0.61, Y, c.wood)}
@@ -238,13 +275,13 @@ export function FrontView({ c, sketch }: { c: Calc; sketch: string | null }) {
       {mo ? (
         <g className="mat">
           <rect x={inner.x} y={inner.y} width={inner.w} height={inner.h} />
-          <rect className="mat-win" x={x + W / 2 - mo.w / 2} y={y + H / 2 - mo.h / 2} width={mo.w} height={mo.h} />
-          <rect className="bevel" x={x + W / 2 - mo.w / 2 + 2.5} y={y + H / 2 - mo.h / 2 + 2.5} width={mo.w - 5} height={mo.h - 5} />
+          <rect className="mat-win" x={win!.x} y={win!.y} width={mo.w} height={mo.h} />
+          <rect className="bevel" x={win!.x + 2.5} y={win!.y + 2.5} width={mo.w - 5} height={mo.h - 5} />
         </g>
       ) : null}
       {(() => {
         // the art: a woodland sketch in the opening (the mat window, or the sight opening with no mat)
-        const box = mo ? { x: x + W / 2 - mo.w / 2, y: y + H / 2 - mo.h / 2, w: mo.w, h: mo.h } : inner
+        const box = win || inner
         const pad = Math.min(box.w, box.h) * 0.08
         return (
           <g className="art-slot">
@@ -280,6 +317,9 @@ export function FrontView({ c, sketch }: { c: Calc; sketch: string | null }) {
 
       <text className="caption" x={x} y={Y + 30}>Front view</text>
       <text className="caption sub" x={x} y={Y + 46}>{`${c.matOpening ? 'Mat window' : 'Sight'} ${x2(c.matOpening || c.sight)}`}</text>
+      {c.custom && b ? (
+        <text className="caption sub" x={x} y={Y + 62}>{`Mat ${inches(b.side)} sides, ${b.top === b.bottom ? `${inches(b.top)} top and bottom` : `${inches(b.top)} top, ${inches(b.bottom)} bottom`}`}</text>
+      ) : null}
     </svg>
   )
 }
@@ -298,7 +338,7 @@ export function SectionView({ c }: { c: Calc }) {
 
   const layers = [
     { name: 'Glazing', t: 3 / 32, cls: 'glass' },
-    ...(c.mat ? [{ name: 'Mat', t: 1 / 16, cls: 'matl' }] : []),
+    ...(c.matOpening ? [{ name: 'Mat', t: 1 / 16, cls: 'matl' }] : []),
     { name: 'Art', t: 1 / 32, cls: 'art' },
     { name: 'Backing', t: 1 / 8, cls: 'back' },
   ]
