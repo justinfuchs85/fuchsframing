@@ -279,7 +279,12 @@ p { margin: 0 0 1em; }
 .drawing .mat rect { fill: #fffdf8; stroke: var(--ink); stroke-width: 0.8; }
 .drawing .mat .mat-win { fill: var(--card); }
 .drawing .mat .bevel { fill: none; stroke-opacity: 0.45; }
-.drawing .note text { fill: var(--ink-3); }
+.drawing .caption.sub { font-size: 11px; fill: var(--ink-3); }
+.drawing .art-slot { cursor: pointer; }
+.drawing .art-paper { fill: var(--card); }
+.drawing .sketch { animation: sketch-in 500ms var(--ease) both; }
+@keyframes sketch-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .drawing .sketch { animation: none; } }
 .drawing .cutline line { stroke: var(--ink); stroke-width: 0.9; stroke-dasharray: 10 3 2 3; }
 .drawing .cutline path { stroke: var(--ink); stroke-width: 1.6; fill: none; }
 .drawing .cutline text { fill: var(--ink); font-weight: 600; paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }

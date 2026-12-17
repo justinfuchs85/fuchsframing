@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { inches } from '@/lib/format'
 
 // Shop numbers, all in inches. Change these if the shop changes.
@@ -22,6 +22,10 @@ const WOODS: { key: WoodKey; label: string; tint: string; spline: WoodKey }[] = 
   { key: 'maple', label: 'Maple', tint: '#e0be92', spline: 'walnut' },
 ]
 const woodOf = (k: WoodKey) => WOODS.find((w) => w.key === k)!
+
+// Sketches that take turns in the art opening. Ink only, transparent, in /public/sketches.
+const SKETCHES = ['beaver', 'raccoon', 'owl', 'bear', 'hedgehog', 'fox', 'squirrel', 'deer']
+const SKETCH_MS = 6000
 
 type Calc = {
   wood: WoodKey
@@ -54,6 +58,21 @@ export function CutListTool() {
   const [face, setFace] = useState(1.5)
   const [mat, setMat] = useState(0)
   const [wood, setWood] = useState<WoodKey>('walnut')
+  const [art, setArt] = useState(0)
+  const nextArt = () => setArt((i) => (i + 1) % SKETCHES.length)
+
+  // start on a random creature, then rotate (unless the visitor prefers less motion)
+  useEffect(() => {
+    setArt(Math.floor(Math.random() * SKETCHES.length))
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const t = window.setInterval(nextArt, SKETCH_MS)
+    return () => window.clearInterval(t)
+  }, [])
+  // fetch the next one ahead of time so the swap doesn't flash
+  useEffect(() => {
+    const img = new Image()
+    img.src = `/sketches/${SKETCHES[(art + 1) % SKETCHES.length]}.webp`
+  }, [art])
 
   const W = num(w)
   const H = num(h)
@@ -70,7 +89,7 @@ export function CutListTool() {
       <div className="cut-drawing">
         {c ? (
           <>
-            <FrontView c={c} />
+            <FrontView c={c} sketch={SKETCHES[art]} onNext={nextArt} />
             <SectionView c={c} />
           </>
         ) : (
@@ -203,7 +222,7 @@ function Balloon({ x, y, tx, ty, l }: { x: number; y: number; tx: number; ty: nu
 
 /* ---------------- Front view ---------------- */
 
-function FrontView({ c }: { c: Calc }) {
+function FrontView({ c, sketch, onNext }: { c: Calc; sketch: string; onNext: () => void }) {
   const s = Math.min(260 / c.outside[0], 300 / c.outside[1])
   const W = c.outside[0] * s
   const H = c.outside[1] * s
@@ -213,7 +232,7 @@ function FrontView({ c }: { c: Calc }) {
   const y = 64
   const X = x + W
   const Y = y + H
-  const vbH = Y + 48
+  const vbH = Y + 62
 
   // spline keys, seen from the front as small wedges at each outside corner
   const k = Math.min(F * 0.62, 18)
@@ -265,6 +284,18 @@ function FrontView({ c }: { c: Calc }) {
           <rect className="bevel" x={x + W / 2 - mo.w / 2 + 2.5} y={y + H / 2 - mo.h / 2 + 2.5} width={mo.w - 5} height={mo.h - 5} />
         </g>
       ) : null}
+      {(() => {
+        // the art: a woodland sketch in the opening (the mat window, or the sight opening with no mat)
+        const box = mo ? { x: x + W / 2 - mo.w / 2, y: y + H / 2 - mo.h / 2, w: mo.w, h: mo.h } : inner
+        const pad = Math.min(box.w, box.h) * 0.08
+        return (
+          <g className="art-slot" onClick={onNext}>
+            <title>Next sketch</title>
+            {!mo ? <rect className="art-paper" x={box.x} y={box.y} width={box.w} height={box.h} /> : null}
+            <image key={sketch} className="sketch" href={`/sketches/${sketch}.webp`} x={box.x + pad} y={box.y + pad} width={box.w - 2 * pad} height={box.h - 2 * pad} preserveAspectRatio="xMidYMid meet" />
+          </g>
+        )
+      })()}
       {/* hidden line: edge of the rabbet behind the face */}
       <rect className="hidden" x={inner.x - R} y={inner.y - R} width={inner.w + 2 * R} height={inner.h + 2 * R} />
       <rect className="obj" x={x} y={y} width={W} height={H} />
@@ -274,12 +305,6 @@ function FrontView({ c }: { c: Calc }) {
       ))}
       {keys.map((p, i) => <polygon key={i} className="key" points={p} fill={`url(#${id}-key)`} />)}
 
-      {inner.h > 50 && inner.w > 96 ? (
-        <g className="note">
-          <text x={x + W / 2} y={y + H / 2 - 3} textAnchor="middle">{c.matOpening ? 'Mat window' : 'Sight'}</text>
-          <text x={x + W / 2} y={y + H / 2 + 12} textAnchor="middle">{x2(c.matOpening || c.sight)}</text>
-        </g>
-      ) : null}
 
       <g className="cutline">
         <line x1={ax} y1={y - 12} x2={ax} y2={y + F + 12} />
@@ -297,6 +322,7 @@ function FrontView({ c }: { c: Calc }) {
       <Balloon x={x - 30} y={y - 16} tx={x + k * 0.3} ty={y + k * 0.3} l="C" />
 
       <text className="caption" x={x} y={Y + 30}>Front view</text>
+      <text className="caption sub" x={x} y={Y + 46}>{`${c.matOpening ? 'Mat window' : 'Sight'} ${x2(c.matOpening || c.sight)}`}</text>
     </svg>
   )
 }
