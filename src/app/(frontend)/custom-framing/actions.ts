@@ -22,6 +22,11 @@ export async function submitQuote(_prev: QuoteState, form: FormData): Promise<Qu
   const frame = frameRaw ? parseSize(frameRaw) : null
   if (frameRaw && (!frame || frame[0] < 4 || frame[1] < 4 || frame[0] > 72 || frame[1] > 72)) return { error: 'Write the frame size like 16 x 20, or leave it blank.' }
   const frameSize = frame ? `${frame[0]} x ${frame[1]} in` : ''
+  // canvases get a float frame; their depth sets the board width
+  const isCanvas = form.get('artworkType') === 'canvas'
+  const depthRaw = String(form.get('canvasDepth') || '').trim().replace('"', '')
+  const depthNum = depthRaw === '¾' ? 0.75 : depthRaw === '1½' ? 1.5 : parseFloat(depthRaw)
+  const canvasDepth = isCanvas && depthNum > 0 && depthNum <= 4 ? depthNum : undefined
   const payload = await payloadClient()
 
   let artworkPhoto: number | undefined
@@ -52,9 +57,10 @@ export async function submitQuote(_prev: QuoteState, form: FormData): Promise<Qu
       woodPreference: (form.get('wood') as any) || 'help',
       // carried over from the cut list on the homepage, when they came from there
       faceWidth: (['1', '1.5', '2'].includes(String(form.get('faceWidth'))) ? String(form.get('faceWidth')) : '1.5') as any,
-      matBorder: (frame ? 'custom' : ['0', '2', '3'].includes(String(form.get('matBorder'))) ? String(form.get('matBorder')) : '0') as any,
-      frameSize,
-      matFrameSize: frameSize,
+      ...(isCanvas ? { frameType: 'float' as const, canvasDepth } : {}),
+      matBorder: (frame && !isCanvas ? 'custom' : ['0', '2', '3'].includes(String(form.get('matBorder'))) ? String(form.get('matBorder')) : '0') as any,
+      frameSize: isCanvas ? '' : frameSize,
+      matFrameSize: isCanvas ? '' : frameSize,
       neededBy: String(form.get('neededBy') || ''),
       pickup: form.get('pickup') === 'on',
       message: product ? `[Asked from product: ${product}]\n${message}` : message,

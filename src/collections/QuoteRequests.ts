@@ -197,6 +197,7 @@ export const QuoteRequests: CollectionConfig = {
         },
         {
           type: 'row',
+          admin: { condition: (d) => d?.frameType !== 'float' },
           fields: [
             {
               name: 'faceWidth',
@@ -226,7 +227,7 @@ export const QuoteRequests: CollectionConfig = {
         },
         {
           type: 'row',
-          admin: { condition: (_, sib) => sib?.matBorder === 'custom' },
+          admin: { condition: (d, sib) => sib?.matBorder === 'custom' && d?.frameType !== 'float' },
           fields: [
             {
               name: 'matFrameSize',
@@ -288,6 +289,14 @@ export const QuoteRequests: CollectionConfig = {
           fields: [
             { name: 'artworkType', type: 'select', options: ARTWORK_TYPES },
             { name: 'artworkSize', type: 'text', admin: { description: 'Width x height, inches' } },
+            {
+              name: 'canvasDepth',
+              label: 'Canvas depth (in)',
+              type: 'number',
+              min: 0.25,
+              max: 4,
+              admin: { step: 0.125, condition: (d) => d?.artworkType === 'canvas' || d?.frameType === 'float', description: 'Front to back. Sets the float board width.' },
+            },
             { name: 'frameSize', label: 'Frame size they asked for', type: 'text', admin: { description: 'Blank means size it to the art' } },
             { name: 'woodPreference', type: 'select', options: [...WOODS, { label: 'Help me choose', value: 'help' }] },
           ],

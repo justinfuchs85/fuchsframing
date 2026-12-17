@@ -32,6 +32,8 @@ export function PricingCalculator() {
   const [fw, setFw] = useState('')
   const [fh, setFh] = useState('')
   const [wt, setWt] = useState(0)
+  const [type, setType] = useState<'picture' | 'float'>('picture')
+  const [depth, setDepth] = useState('')
   const [wood, setWood] = useState<WoodKey>('walnut')
   const [ship, setShip] = useState(false)
   const [batch, setBatch] = useState(1)
@@ -42,6 +44,10 @@ export function PricingCalculator() {
     if (q.get('w')) setW(q.get('w')!)
     if (q.get('h')) setH(q.get('h')!)
     if (q.get('face')) setFace(+q.get('face')! || 1.5)
+    if (q.get('type') === 'float') {
+      setType('float')
+      setDepth(q.get('depth') || '')
+    }
     if (q.get('mat') === 'custom') {
       setMat(-1)
       setFw(q.get('fw') || '')
@@ -58,8 +64,9 @@ export function PricingCalculator() {
   const FW = parseFloat(fw)
   const FH = parseFloat(fh)
   const fit = mat === -1 && FW > 0 && FH > 0 ? { size: [FW, FH] as [number, number], weight: wt } : null
-  const r = valid ? priceFrame({ w: W, h: H, face, mat: mat > 0 ? mat : 0, fit, wood, ship, batch }, rates) : null
-  const g = valid ? calc(W, H, face, mat > 0 ? mat : 0, wood, fit) : null
+  const flt = type === 'float' ? { depth: parseFloat(depth) || null } : null
+  const r = valid ? priceFrame({ w: W, h: H, face, mat: mat > 0 ? mat : 0, fit, float: flt, wood, ship, batch }, rates) : null
+  const g = valid ? calc(W, H, face, mat > 0 ? mat : 0, wood, fit, flt) : null
 
   const [products, setProducts] = useState<any[]>([])
   useEffect(() => {
@@ -75,6 +82,13 @@ export function PricingCalculator() {
     <div className="ff-price">
       <style>{CSS}</style>
       <div className="ff-price-inputs">
+        <label>
+          Frame
+          <select value={type} onChange={(e) => setType(e.target.value as 'picture' | 'float')}>
+            <option value="picture">Picture frame</option>
+            <option value="float">Canvas float</option>
+          </select>
+        </label>
         <label>Art width (in)<input value={w} inputMode="decimal" onChange={(e) => setW(e.target.value)} /></label>
         <label>Art height (in)<input value={h} inputMode="decimal" onChange={(e) => setH(e.target.value)} /></label>
         <label>
@@ -83,6 +97,10 @@ export function PricingCalculator() {
             {WOODS.map((k) => <option key={k} value={k}>{WOOD_LABELS[k]}</option>)}
           </select>
         </label>
+        {type === 'float' ? (
+          <label>Canvas depth (in)<input value={depth} inputMode="decimal" placeholder="1.5" onChange={(e) => setDepth(e.target.value)} /></label>
+        ) : (
+          <>
         <label>
           Face width
           <select value={face} onChange={(e) => setFace(+e.target.value)}>
@@ -113,6 +131,8 @@ export function PricingCalculator() {
             </label>
           </>
         ) : null}
+          </>
+        )}
         <label>
           Delivery
           <select value={ship ? '1' : '0'} onChange={(e) => setShip(e.target.value === '1')}>
@@ -149,7 +169,7 @@ export function PricingCalculator() {
               className="ff-print"
               target="_blank"
               rel="noreferrer"
-              href={`/work-order?${new URLSearchParams({ w: String(W), h: String(H), wood, face: String(face), ...(fit ? { mat: 'custom', fw: String(FW), fh: String(FH), wt: String(wt) } : { mat: String(Math.max(0, mat)) }), ship: ship ? '1' : '0', batch: String(batch) })}`}
+              href={`/work-order?${new URLSearchParams({ w: String(W), h: String(H), wood, face: String(face), ...(type === 'float' ? { type: 'float', depth } : fit ? { mat: 'custom', fw: String(FW), fh: String(FH), wt: String(wt) } : { mat: String(Math.max(0, mat)) }), ship: ship ? '1' : '0', batch: String(batch) })}`}
             >
               Print a work order for this frame
             </a>
@@ -173,7 +193,7 @@ export function PricingCalculator() {
 
       <h4 className="ff-h">Standard sizes</h4>
       <p className="ff-muted">
-        {face} in face, {g ? matLabel(g).toLowerCase() : 'no mat'}, {ship ? 'shipped' : 'pickup'}, batch of {batch}. Color shows where each lands against the market.
+        {g?.float ? `canvas float, ${g.float.measured ? `${g.float.depth} in deep` : 'depth not set'}` : <>{face} in face, {g ? matLabel(g).toLowerCase() : 'no mat'}</>}, {ship ? 'shipped' : 'pickup'}, batch of {batch}. Color shows where each lands against the market.
       </p>
           {g?.problem ? <p className="ff-flag"><b>Check first.</b> {g.problem.text}</p> : null}
       <table className="ff-table ff-grid">

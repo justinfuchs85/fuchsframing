@@ -27,6 +27,7 @@ export function QuoteForm({ product, width, height, face, wood, faceWidth, matBo
     dispatch(fd)
   }
   const [preview, setPreview] = useState<string | null>(null)
+  const [kind, setKind] = useState('print')
 
   if (state.ok)
     return (
@@ -51,7 +52,7 @@ export function QuoteForm({ product, width, height, face, wood, faceWidth, matBo
             ['object', 'Object or keepsake'],
           ].map(([v, l], i) => (
             <label key={v} className="choice">
-              <input type="radio" name="artworkType" value={v} defaultChecked={i === 0} />
+              <input type="radio" name="artworkType" value={v} defaultChecked={i === 0} onChange={() => setKind(v)} />
               <span>{l}</span>
             </label>
           ))}
@@ -81,11 +82,19 @@ export function QuoteForm({ product, width, height, face, wood, faceWidth, matBo
         </label>
       </div>
 
+      {kind === 'canvas' ? (
+        <label className="field">
+          <span>Canvas depth (in)</span>
+          <input name="canvasDepth" inputMode="decimal" placeholder="1.5" aria-describedby="canvas-depth-help" />
+          <small id="canvas-depth-help" className="field-help">How thick the canvas is from front to back. Most are ¾ or 1½ in. A canvas gets a float frame, with a small gap all round and no glass.</small>
+        </label>
+      ) : (
       <label className="field">
         <span>Frame size, if you have one in mind (optional)</span>
         <input name="frameSize" placeholder="e.g. 16 x 20" defaultValue={frameSize} aria-describedby="frame-size-help" />
         <small id="frame-size-help" className="field-help">Leave it blank and I will size the frame to your art, with a standard mat if you want one. Fill it in if the frame needs to be a set size, and the mat will fill the space around the art.</small>
       </label>
+      )}
 
       <label className="field upload">
         <span>A photo of the piece (optional, helps a lot)</span>

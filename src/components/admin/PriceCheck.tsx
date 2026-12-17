@@ -1,7 +1,7 @@
 'use client'
 import { useAllFormFields } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
-import { calc, matFromQuote, matLabel } from '../../lib/cutlist'
+import { calc, floatFromQuote, matFromQuote, matLabel } from '../../lib/cutlist'
 import { parseSize, priceFrame, toRates, WOOD_LABELS, type Rates, type WoodKey } from '../../lib/pricing'
 
 const money = (v: number, cents = false) => `${v < 0 ? '−' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 })}`
@@ -29,6 +29,7 @@ export function PriceCheck() {
   const ship = isQuote ? !v('pickup') : false
   const face = +v('faceWidth') || 1.5
   const batch = isQuote ? 1 : 3
+  const flt = isQuote ? floatFromQuote({ frameType: v('frameType'), canvasDepth: v('canvasDepth') }) : null
   const { mat, fit } = isQuote ? matFromQuote({ matBorder: v('matBorder'), matFrameSize: v('matFrameSize'), matWeight: v('matWeight'), frameSize: v('frameSize') }) : { mat: 0, fit: null }
 
   const box: React.CSSProperties = { margin: '8px 0 20px', padding: '14px 16px', borderRadius: 10, border: '1px solid var(--theme-elevation-150)', background: 'var(--theme-elevation-50)', fontSize: 14, lineHeight: 1.5 }
@@ -41,9 +42,9 @@ export function PriceCheck() {
       </div>
     )
 
-  const r = priceFrame({ w: size[0], h: size[1], face, mat, fit, wood, ship, batch }, rates)
-  const g = calc(size[0], size[1], face, mat, wood, fit)
-  const matText = g.borders ? (g.custom ? `mat to fit ${g.fits[0]} × ${g.fits[1]}` : `${mat} in mat`) : g.custom ? 'cropped to fit' : 'no mat'
+  const r = priceFrame({ w: size[0], h: size[1], face, mat, fit, float: flt, wood, ship, batch }, rates)
+  const g = calc(size[0], size[1], face, mat, wood, fit, flt)
+  const matText = g.float ? 'canvas float' : g.borders ? (g.custom ? `mat to fit ${g.fits[0]} × ${g.fits[1]}` : `${mat} in mat`) : g.custom ? 'cropped to fit' : 'no mat'
   const fees = price ? price * (rates.stripePct / 100) + rates.stripeFixed : 0
   const yourPerHour = price ? (price - fees - r.materials) / r.hours : 0
   const q = new URLSearchParams({
@@ -51,7 +52,7 @@ export function PriceCheck() {
     h: String(size[1]),
     wood,
     face: String(face),
-    ...(fit ? { mat: 'custom', fw: String(fit.size[0]), fh: String(fit.size[1]), wt: String(fit.weight || 0) } : { mat: String(mat) }),
+    ...(g.float ? { type: 'float', depth: String(g.float.measured ? g.float.depth : '') } : fit ? { mat: 'custom', fw: String(fit.size[0]), fh: String(fit.size[1]), wt: String(fit.weight || 0) } : { mat: String(mat) }),
     ship: ship ? '1' : '0',
   })
   const under = price > 0 && price < r.price

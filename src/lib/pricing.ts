@@ -40,6 +40,7 @@ export type PriceInput = {
   face: number // face width, in
   mat: number // mat border, in (0 = none)
   fit?: MatFit | null // custom mat sized to this frame size; overrides mat
+  float?: { depth?: number | null } | null // canvas float frame: no glazing, mat or backing
   wood: WoodKey
   ship: boolean
   batch: number // frames made together (1 = custom one-off)
@@ -77,21 +78,27 @@ export function priceFrame(input: PriceInput, r: Rates): PriceResult {
   const { w, h, face, wood, ship } = input
   const batch = Math.max(1, Math.round(input.batch || 1))
   // same geometry as the cut list, so the price and the work order never disagree
-  const g = calc(w, h, face, input.mat, wood, input.fit)
+  const g = calc(w, h, face, input.mat, wood, input.fit, input.float)
   const { fits, outside } = g
   const mat = g.matOpening ? g.mat : 0
 
   // four pieces at their long points, ripped a little wide, plus waste
   const stickInches = 2 * (outside[0] + outside[1])
-  const boardFeet = ((r.stockThickness * (face + r.ripAllowance) * stickInches) / 144) * (1 + r.wastePct / 100)
+  // a float is milled from a bigger board: its thickness and width come from the canvas depth
+  const [bt, bw] = g.float ? g.float.board : [r.stockThickness, face]
+  const boardFeet = ((bt * (bw + r.ripAllowance) * stickInches) / 144) * (1 + r.wastePct / 100)
   const area = fits[0] * fits[1]
 
   const lines = [
     { label: `${WOOD_LABELS[wood]}, ${boardFeet.toFixed(2)} bf`, amount: boardFeet * r.lumber[wood], note: `at $${r.lumber[wood].toFixed(2)}/bf with ${r.wastePct}% waste` },
     { label: 'Splines', amount: r.splineCost },
-    { label: 'Glazing', amount: area * r.glazingPerSqIn, note: `${Math.round(area)} sq in` },
-    ...(mat ? [{ label: 'Mat', amount: area * r.matPerSqIn }] : []),
-    { label: 'Backing', amount: area * r.backingPerSqIn },
+    ...(g.float
+      ? []
+      : [
+          { label: 'Glazing', amount: area * r.glazingPerSqIn, note: `${Math.round(area)} sq in` },
+          ...(mat ? [{ label: 'Mat', amount: area * r.matPerSqIn }] : []),
+          { label: 'Backing', amount: area * r.backingPerSqIn },
+        ]),
     { label: 'Hardware', amount: r.hardwarePerFrame },
     { label: 'Finish, glue, sandpaper', amount: r.finishPerFrame },
     { label: 'Shop overhead', amount: r.overheadPerFrame, note: 'blades, bits, power' },

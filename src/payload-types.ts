@@ -388,6 +388,10 @@ export interface QuoteRequest {
    */
   artworkSize?: string | null;
   /**
+   * Front to back. Sets the float board width.
+   */
+  canvasDepth?: number | null;
+  /**
    * Blank means size it to the art
    */
   frameSize?: string | null;
@@ -651,6 +655,7 @@ export interface QuoteRequestsSelect<T extends boolean = true> {
   phone?: T;
   artworkType?: T;
   artworkSize?: T;
+  canvasDepth?: T;
   frameSize?: T;
   woodPreference?: T;
   neededBy?: T;

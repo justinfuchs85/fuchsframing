@@ -10,6 +10,7 @@ import * as migration_20261216_211046_frame_dims from './20261216_211046_frame_d
 import * as migration_20261217_121724_pricing from './20261217_121724_pricing';
 import * as migration_20261217_132952_work_order from './20261217_132952_work_order';
 import * as migration_20261217_135218_custom_mat from './20261217_135218_custom_mat';
+import * as migration_20261217_140818_canvas_depth from './20261217_140818_canvas_depth';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261217_135218_custom_mat.up,
     down: migration_20261217_135218_custom_mat.down,
-    name: '20261217_135218_custom_mat'
+    name: '20261217_135218_custom_mat',
+  },
+  {
+    up: migration_20261217_140818_canvas_depth.up,
+    down: migration_20261217_140818_canvas_depth.down,
+    name: '20261217_140818_canvas_depth'
   },
 ];

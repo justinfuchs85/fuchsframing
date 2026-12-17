@@ -7,6 +7,17 @@ export const RABBET = 0.25 // rabbet width: how far the frame laps over the edge
 export const RABBET_DEPTH = 0.375
 export const MAT_OVERLAP = 0.125 // a mat window covers ⅛ in of the art on each side
 
+// Canvas float frames: one board with a deep rabbet, so the profile is an L. The canvas sits on the
+// ledge with a gap all round and screws in through the ledge from behind. No glazing, mat or backing.
+export const FLOAT = {
+  gap: 0.25, // reveal between the canvas edge and the wall
+  wall: 0.5, // wall thickness, what you see from the front
+  ledge: 0.375, // ledge thickness, what the screws go through
+  reach: 0.75, // how far the ledge reaches in under the canvas
+  proud: 0.125, // how far the frame stands in front of the canvas face
+  defaultDepth: 1.5, // assumed when nobody has measured the canvas
+}
+
 // Splines are cut from a contrasting species.
 export type WoodKey = 'walnut' | 'cherry' | 'oak' | 'maple'
 export const WOODS: { key: WoodKey; label: string; tint: string; spline: WoodKey }[] = [
@@ -32,6 +43,13 @@ export type Calc = {
   mat: number // side border, 0 = none. Kept for anything that only asks "is there a mat?"
   borders: Borders | null
   custom: boolean // sized to a frame size someone asked for, not a standard border
+  float: null | {
+    depth: number // canvas depth, front to back
+    measured: boolean // false when we fell back to the default depth
+    board: [number, number] // the stick before the rabbet: thickness (into the frame) × width (front to back)
+    rabbet: [number, number] // what the rabbet takes out: width × depth
+    screws: number
+  }
   matOpening: [number, number] | null
   fits: [number, number] // what sits in the rabbet: the art, or the mat around it
   sight: [number, number]
@@ -42,7 +60,8 @@ export type Calc = {
 
 const MIN_BORDER = 0.75 // narrower than this a mat looks like a mistake, and it gets fragile to cut
 
-export function calc(w: number, h: number, face: number, mat: number, wood: WoodKey, fit?: MatFit | null): Calc {
+export function calc(w: number, h: number, face: number, mat: number, wood: WoodKey, fit?: MatFit | null, float?: { depth?: number | null } | null): Calc {
+  if (float) return floatCalc(w, h, wood, float.depth)
   let matOpening: [number, number] | null = null
   let fits: [number, number] = [w, h]
   let borders: Borders | null = null
@@ -88,7 +107,39 @@ export function calc(w: number, h: number, face: number, mat: number, wood: Wood
 
   const sight: [number, number] = [fits[0] - 2 * RABBET, fits[1] - 2 * RABBET]
   const outside: [number, number] = [sight[0] + 2 * face, sight[1] + 2 * face]
-  return { wood, art: [w, h], face, mat: borders?.side || 0, borders, custom, matOpening, fits, sight, outside, problem }
+  return { wood, art: [w, h], face, mat: borders?.side || 0, borders, custom, float: null, matOpening, fits, sight, outside, problem }
+}
+
+function floatCalc(w: number, h: number, wood: WoodKey, depthIn?: number | null): Calc {
+  const measured = Boolean(depthIn && depthIn > 0)
+  const depth = measured ? depthIn! : FLOAT.defaultDepth
+  const inside: [number, number] = [w + 2 * FLOAT.gap, h + 2 * FLOAT.gap] // between the walls
+  const outside: [number, number] = [inside[0] + 2 * FLOAT.wall, inside[1] + 2 * FLOAT.wall]
+  const thick = FLOAT.wall + FLOAT.gap + FLOAT.reach // the board, measured into the frame
+  const wide = FLOAT.ledge + depth + FLOAT.proud // the board, measured front to back
+  // two screws per side, plus one for every 16 in past the first
+  const per = (len: number) => 2 + Math.max(0, Math.floor((len - 16) / 16))
+  const screws = 2 * per(w) + 2 * per(h)
+  return {
+    wood,
+    art: [w, h],
+    face: FLOAT.wall,
+    mat: 0,
+    borders: null,
+    custom: false,
+    float: { depth, measured, board: [thick, wide], rabbet: [thick - FLOAT.wall, wide - FLOAT.ledge], screws },
+    matOpening: null,
+    fits: inside,
+    sight: [w, h],
+    outside,
+    problem: measured
+      ? null
+      : {
+          kind: 'thin',
+          text: `Canvas depth not given, so this assumes ${inches(FLOAT.defaultDepth)} in. Measure the canvas before cutting: the board width depends on it.`,
+          public: '',
+        },
+  }
 }
 
 /** "2 in border" for a standard mat, or the three borders for a custom one. */
@@ -105,6 +156,16 @@ export const x2 = (a: [number, number]) => `${inches(a[0])} × ${inches(a[1])}`
 /** The parts list for a frame, in the order you cut them. */
 export function parts(c: Calc) {
   const wd = woodOf(c.wood)
+  if (c.float) {
+    const f = c.float
+    const stick = (len: number) => `${inches(f.board[0])} × ${inches(f.board[1])} × ${inches(len)}`
+    return [
+      { id: 'A', name: 'Rails', stock: wd.label, qty: 2, size: stick(c.outside[0]), spline: false },
+      { id: 'B', name: 'Stiles', stock: wd.label, qty: 2, size: stick(c.outside[1]), spline: false },
+      { id: 'C', name: 'Splines', stock: woodOf(wd.spline).label, qty: 4, size: `⅛ × ${inches(FLOAT.wall)} × ${inches(Math.min(1.5, f.board[1]))}`, spline: true },
+      { id: 'D', name: 'Screws, pan head', stock: '#8', qty: f.screws, size: `${inches(Math.ceil((FLOAT.ledge + 0.5) * 4) / 4)} long`, spline: false },
+    ]
+  }
   return [
     { id: 'A', name: 'Rails', stock: wd.label, qty: 2, size: `${inches(c.face)} × ${inches(THICK)} × ${inches(c.outside[0])}`, spline: false },
     { id: 'B', name: 'Stiles', stock: wd.label, qty: 2, size: `${inches(c.face)} × ${inches(THICK)} × ${inches(c.outside[1])}`, spline: false },
@@ -143,4 +204,9 @@ export function suggestFrame(w: number, h: number): [number, number] {
   const hit = FRAME_SIZES.find(([x, y]) => x >= a + 3 && y >= b + 3)
   const [x, y] = hit || [Math.ceil(a + 4), Math.ceil(b + 4)]
   return tall ? [x, y] : [y, x]
+}
+
+/** A quote's float settings, when it's a canvas float frame. */
+export function floatFromQuote(q: { frameType?: string | null; canvasDepth?: number | null } | null | undefined): { depth: number | null } | null {
+  return q?.frameType === 'float' ? { depth: q.canvasDepth ?? null } : null
 }

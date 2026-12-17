@@ -47,7 +47,7 @@
 .wo-left .wo-h { margin-top: 2px; }
 .wo-right { display: flex; flex-direction: column; align-items: center; gap: 2px; break-inside: avoid; }
 .wo-right .drawing { width: 100%; max-width: 3.4in; max-height: 3.5in; }
-.wo-right .drawing-section { max-width: 2.9in; max-height: 1.6in; }
+.wo-right .drawing-section { max-width: 2.9in; max-height: 1.9in; }
 .wo-bottom { display: grid; grid-template-columns: 0.68fr 1.32fr; gap: 14px; margin-top: 10px; }
 .wo-photo { margin: 0; text-align: center; }
 .wo-photo img { max-height: 1.4in; max-width: 100%; border: 1px solid var(--line-2); border-radius: 4px; display: inline-block; }

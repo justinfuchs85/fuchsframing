@@ -2,7 +2,7 @@ import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import QRCode from 'qrcode'
 import { payloadClient } from '@/lib/payload'
-import { calc, isWood, matFromQuote, matLabel, parts, woodOf, x2, type Calc } from '@/lib/cutlist'
+import { calc, FLOAT, floatFromQuote, isWood, matFromQuote, matLabel, parts, woodOf, x2, type Calc } from '@/lib/cutlist'
 import { inches, money } from '@/lib/format'
 import { ARTWORK_TYPES, FRAME_TYPES } from '@/lib/quoteSummary'
 import { parseSize, priceFrame, toRates } from '@/lib/pricing'
@@ -12,7 +12,7 @@ import { PrintBar } from './PrintBar'
 
 export const dynamic = 'force-dynamic'
 
-type SP = { quote?: string; w?: string; h?: string; wood?: string; face?: string; mat?: string; ship?: string; batch?: string; fw?: string; fh?: string; wt?: string }
+type SP = { quote?: string; w?: string; h?: string; wood?: string; face?: string; mat?: string; ship?: string; batch?: string; fw?: string; fh?: string; wt?: string; type?: string; depth?: string }
 
 const PRIORITY: Record<string, string> = { rush: 'Rush', high: 'High', normal: 'Normal', low: 'Low' }
 const STEPS = [
@@ -27,6 +27,23 @@ const STEPS = [
   'Cut glazing and backing',
   'Cut mat',
   'Fit art, close up the back',
+  'Hardware and bumpers',
+  'Photo for the records',
+  'Pack, or text for pickup',
+]
+// a float has no glass, mat or backing; the canvas screws in through the ledge
+const FLOAT_STEPS = [
+  'Pick and mill stock',
+  'Rip to width, cut deep rabbet',
+  'Miter rails and stiles',
+  'Dry fit around the canvas',
+  'Glue up, check square',
+  'Cut and glue splines',
+  'Flush splines, sand',
+  'Finish coat 1',
+  'Finish coat 2',
+  'Pre-drill the ledge',
+  'Center canvas, check gap, screw in',
   'Hardware and bumpers',
   'Photo for the records',
   'Pack, or text for pickup',
@@ -59,8 +76,9 @@ export default async function WorkOrder({ searchParams }: { searchParams: Promis
   const fromLink = sp.mat === 'custom' && sp.fw && sp.fh ? { size: [+sp.fw, +sp.fh] as [number, number], weight: +(sp.wt || 0) || 0 } : null
   const { mat, fit } = q ? matFromQuote(q) : { mat: sp.mat === 'custom' ? 0 : +(sp.mat || 0) || 0, fit: fromLink }
   const ship = q ? !q.pickup : sp.ship === '1'
-  const c: Calc | null = size && wood && size[0] > 0 && size[1] > 0 ? calc(size[0], size[1], face, mat, wood, fit) : null
-  const est = c ? priceFrame({ w: size![0], h: size![1], face, mat, fit, wood: wood!, ship, batch: q ? 1 : +(sp.batch || 1) || 1 }, pricing) : null
+  const flt = q ? floatFromQuote(q) : sp.type === 'float' ? { depth: +(sp.depth || 0) || null } : null
+  const c: Calc | null = size && wood && size[0] > 0 && size[1] > 0 ? calc(size[0], size[1], face, mat, wood, fit, flt) : null
+  const est = c ? priceFrame({ w: size![0], h: size![1], face, mat, fit, float: flt, wood: wood!, ship, batch: q ? 1 : +(sp.batch || 1) || 1 }, pricing) : null
 
   const number = q ? `Q-${String(q.id).padStart(4, '0')}` : 'Walk-in'
   const adminUrl = q ? `${site}/admin/collections/quote-requests/${q.id}` : `${site}/admin/globals/pricing`
@@ -117,14 +135,23 @@ export default async function WorkOrder({ searchParams }: { searchParams: Promis
             </dl>
           </div>
           <div className="wo-box">
-            <h2>Job</h2>
+            <h2>{q?.quoteTitle ? `Job: ${q.quoteTitle}` : 'Job'}</h2>
             <dl className="wo-dl">
-              <div><dt>Frame</dt><dd>{q?.quoteTitle || label(FRAME_TYPES, q?.frameType) || 'Picture frame'}</dd></div>
+              <div><dt>Frame</dt><dd>{label(FRAME_TYPES, q?.frameType) || 'Picture frame'}</dd></div>
               <div><dt>Framing</dt><dd>{q ? label(ARTWORK_TYPES, q.artworkType) || '—' : <Blank />}</dd></div>
               <div><dt>Wood</dt><dd>{wood ? `${woodOf(wood).label}, ${woodOf(woodOf(wood).spline).label.toLowerCase()} splines` : <Blank />}</dd></div>
-              <div><dt>Art size</dt><dd className="mono">{c ? `${x2(c.art)} in` : q?.artworkSize || <Blank />}</dd></div>
-              <div><dt>Face width</dt><dd className="mono">{inches(face)} in</dd></div>
-              <div><dt>Mat</dt><dd className="mono">{c ? matLabel(c) : 'None'}</dd></div>
+              <div><dt>{c?.float ? 'Canvas' : 'Art size'}</dt><dd className="mono">{c ? `${x2(c.art)} in` : q?.artworkSize || <Blank />}</dd></div>
+              {c?.float ? (
+                <>
+                  <div><dt>Canvas depth</dt><dd className="mono">{c.float.measured ? `${inches(c.float.depth)} in` : `${inches(c.float.depth)} in, assumed`}</dd></div>
+                  <div><dt>Wall, gap</dt><dd className="mono">{inches(FLOAT.wall)} in wall, {inches(FLOAT.gap)} in gap</dd></div>
+                </>
+              ) : (
+                <>
+                  <div><dt>Face width</dt><dd className="mono">{inches(face)} in</dd></div>
+                  <div><dt>Mat</dt><dd className="mono">{c ? matLabel(c) : 'None'}</dd></div>
+                </>
+              )}
               <div><dt>Outside</dt><dd className="mono"><b>{c ? `${x2(c.outside)} in` : '—'}</b></dd></div>
             </dl>
             {c?.problem ? <p className="wo-flag"><b>Check first.</b> {c.problem.text}</p> : null}
@@ -141,7 +168,11 @@ export default async function WorkOrder({ searchParams }: { searchParams: Promis
                 ))}
               </tbody>
             </table>
-            <p className="wo-small">Miters 45°. Rails and stiles at long point. Rabbet {inches(0.25)} × {inches(0.375)}. Sight {x2(c.sight)} in.</p>
+            <p className="wo-small">
+              {c.float
+                ? `Miters 45°, long point. Board ${x2(c.float.board)}, rabbet ${x2(c.float.rabbet)}, leaves a ${inches(FLOAT.wall)} in wall and ${inches(FLOAT.ledge)} in ledge. Inside walls ${x2(c.fits)}. Canvas face ${inches(FLOAT.proud)} in below the front. No glass, mat or backing.`
+                : `Miters 45°. Rails and stiles at long point. Rabbet ${inches(0.25)} × ${inches(0.375)}. Sight ${x2(c.sight)} in.`}
+            </p>
           </div>
         ) : null}
 
@@ -199,7 +230,7 @@ export default async function WorkOrder({ searchParams }: { searchParams: Promis
           <div className="wo-box">
             <h2>Steps</h2>
             <ol className="wo-steps">
-              {STEPS.filter((s) => (s === 'Cut mat' ? Boolean(c?.matOpening) : true)).map((s) => (
+              {(c?.float ? FLOAT_STEPS : STEPS.filter((s) => (s === 'Cut mat' ? Boolean(c?.matOpening) : true))).map((s) => (
                 <li key={s}><span className="wo-check" />{s}<span className="wo-init" /></li>
               ))}
             </ol>

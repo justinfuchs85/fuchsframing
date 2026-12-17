@@ -281,6 +281,11 @@ p { margin: 0 0 1em; }
 .drawing .mat .bevel { fill: none; stroke-opacity: 0.45; }
 .drawing .caption.sub { font-size: 11px; fill: var(--ink-3); }
 .drawing .art-paper { fill: var(--card); }
+.drawing .float-canvas { stroke: var(--ink); stroke-width: 2; }
+.drawing .float-screw line { stroke: var(--ink); stroke-width: 1.4; }
+.drawing .float-gap { fill: #1B2232; fill-opacity: 0.82; }
+.drawing .canvas-edge { stroke: var(--ink); stroke-width: 0.8; }
+.drawing .hidden.on-paper { stroke: var(--ink-3); stroke-opacity: 0.55; }
 .drawing .sketch { animation: sketch-in 500ms var(--ease) both; }
 @keyframes sketch-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .drawing .sketch { animation: none; } }
