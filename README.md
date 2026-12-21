@@ -11,6 +11,7 @@ Storefront and admin for fuchsframing.com, replacing Squarespace.
 | Products (wood, size, price, sale price, in-stock vs made-to-order vs quote-only, stock count, photos, details, weight in lbs) | `src/collections/Products.ts` |
 | Orders, created by the Stripe webhook | `src/collections/Orders.ts` |
 | Custom quotes from the form. Set a price, set status to **Quoted**, save, and a Stripe payment link appears for you to send | `src/collections/QuoteRequests.ts` |
+| Frame records: one per finished frame, each with a permanent page at `/f/0142` for the NFC tag on the back. Care steps are shared, in Site → Frame care | `src/collections/Frames.ts`, `src/globals/FrameCare.ts`, `src/app/(frontend)/f/[number]/` |
 | Homepage, About and shop settings (shipping rate, free-shipping threshold, local pickup, "shop closed" switch, announcement bar) | `src/globals/` |
 | Storefront pages | `src/app/(frontend)/` |
 | Checkout (re-prices the cart from the database, checks stock) | `src/app/(frontend)/actions.ts` |
@@ -69,5 +70,6 @@ Make a Resend account, verify fuchsframing.com (DNS records go in Cloudflare), a
 ## Day-to-day
 - **New frame:** Admin → Products → Create. Choose "In stock" plus a quantity for one-offs, or "Made to order" with a lead time.
 - **Quote request comes in:** open it, enter a price and a customer-facing title, set status to Quoted, save, copy the payment link into your reply. When they pay, it becomes an Order and the quote is marked Paid.
+- **Tagging a finished frame:** Admin → Frame records → Create. Pick its quote or product, add a photo, save (blank specs fill in). Copy the tag address, write it to an NTAG213 with NFC Tools, tap to test, lock the tag, then tick **Tag written and locked**. The page is public: no buyer names in "About this one".
 - **Order ships:** set the status and add a tracking number.
 - **Going on vacation:** Settings → Shop closed.

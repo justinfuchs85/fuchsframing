@@ -20,7 +20,7 @@ async function shrinkPhoto(fd: FormData) {
   }
 }
 
-export function QuoteForm({ product, width, height, face, wood, faceWidth, matBorder, frameSize, artworkType, canvasDepth }: { artworkType?: string; canvasDepth?: string; product?: string; width?: string; height?: string; face?: string; wood?: string; faceWidth?: string; matBorder?: string; frameSize?: string }) {
+export function QuoteForm({ frame, note, product, width, height, face, wood, faceWidth, matBorder, frameSize, artworkType, canvasDepth }: { frame?: string; note?: string; artworkType?: string; canvasDepth?: string; product?: string; width?: string; height?: string; face?: string; wood?: string; faceWidth?: string; matBorder?: string; frameSize?: string }) {
   const [state, dispatch, pending] = useActionState<QuoteState, FormData>(submitQuote, {})
   const action = async (fd: FormData) => {
     await shrinkPhoto(fd)
@@ -40,6 +40,7 @@ export function QuoteForm({ product, width, height, face, wood, faceWidth, matBo
   return (
     <form action={action} className="quote-form">
       <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hp" aria-hidden />
+      {frame ? <input type="hidden" name="frame" value={frame} /> : null}
       {product ? <input type="hidden" name="product" value={product} /> : null}
 
       <fieldset>
@@ -112,7 +113,7 @@ export function QuoteForm({ product, width, height, face, wood, faceWidth, matBo
 
       <label className="field">
         <span>Anything else?</span>
-        <textarea name="message" rows={4} placeholder="Where it will hang, colors in the room, a deadline, a frame on the site you liked…" defaultValue={face ? `From the cut list: ${face}.` : undefined} />
+        <textarea name="message" rows={4} placeholder="Where it will hang, colors in the room, a deadline, a frame on the site you liked…" defaultValue={note ? note : face ? `From the cut list: ${face}.` : undefined} />
       </label>
 
       <div className="field-row">

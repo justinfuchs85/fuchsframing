@@ -1,4 +1,7 @@
 import type { Metadata } from 'next'
+import { payloadClient } from '@/lib/payload'
+import { inches } from '@/lib/format'
+import { frameName, frameNo, parseFrameNo, sizeLabel } from '@/lib/frames'
 import { QuoteForm } from './QuoteForm'
 import { Reveal } from '../components/Reveal'
 
@@ -14,7 +17,7 @@ const STEPS = [
   { t: 'Pick up or ship', b: 'Drop off and pick up in Grand Rapids, or I can ship a frame for you to fit at home.' },
 ]
 
-export default async function Custom({ searchParams }: { searchParams: Promise<{ product?: string; w?: string; h?: string; face?: string; mat?: string; wood?: string; fw?: string; fh?: string; type?: string; depth?: string }> }) {
+export default async function Custom({ searchParams }: { searchParams: Promise<{ frame?: string; product?: string; w?: string; h?: string; face?: string; mat?: string; wood?: string; fw?: string; fh?: string; type?: string; depth?: string }> }) {
   const sp = await searchParams
   const product = sp.product
   // Sizes carried over from the homepage cut list. Only plain numbers get through.
@@ -25,6 +28,7 @@ export default async function Custom({ searchParams }: { searchParams: Promise<{
   const floatIn = sp.type === 'float'
   const depthIn = floatIn && sp.depth && /^\d(\.\d{1,3})?$/.test(sp.depth) ? sp.depth : undefined
   const face = floatIn ? `canvas float${depthIn ? `, ${depthIn} in deep canvas` : ''}` : faceIn ? `${faceIn} in face width${frameIn ? `, mat to fit a ${frameIn} frame` : matIn ? `, ${matIn} in mat` : ', no mat'}` : undefined
+  const like = await fromFrame(sp.frame)
   return (
     <div className="page-top">
       <div className="wrap custom-page">
@@ -48,9 +52,36 @@ export default async function Custom({ searchParams }: { searchParams: Promise<{
             <h2>Quote request</h2>
             <span>Measure the art, not the old frame</span>
           </div>
-          <QuoteForm product={product} faceWidth={clean(sp.w) && ['1', '1.5', '2'].includes(sp.face || '') ? sp.face : undefined} matBorder={clean(sp.w) ? (['2', '3'].includes(sp.mat || '') ? sp.mat : '0') : undefined} width={clean(sp.w)} height={clean(sp.h)} wood={['walnut', 'cherry', 'oak', 'maple'].includes(sp.wood || '') ? sp.wood : undefined} face={clean(sp.w) ? face : undefined} frameSize={clean(sp.w) ? frameIn : undefined} artworkType={floatIn ? 'canvas' : undefined} canvasDepth={depthIn} />
+          {like ? <QuoteForm {...like} /> : <QuoteForm product={product} faceWidth={clean(sp.w) && ['1', '1.5', '2'].includes(sp.face || '') ? sp.face : undefined} matBorder={clean(sp.w) ? (['2', '3'].includes(sp.mat || '') ? sp.mat : '0') : undefined} width={clean(sp.w)} height={clean(sp.h)} wood={['walnut', 'cherry', 'oak', 'maple'].includes(sp.wood || '') ? sp.wood : undefined} face={clean(sp.w) ? face : undefined} frameSize={clean(sp.w) ? frameIn : undefined} artworkType={floatIn ? 'canvas' : undefined} canvasDepth={depthIn} />}
         </div>
       </div>
     </div>
   )
+}
+
+/** "Make me another like this" on a frame's page: start the form from that frame's specs. */
+async function fromFrame(raw?: string) {
+  const number = parseFrameNo(raw)
+  if (!number) return null
+  const payload = await payloadClient()
+  const { docs } = await payload.find({ collection: 'frames', where: { frameNumber: { equals: number } }, limit: 1, depth: 0, overrideAccess: false })
+  const f = docs[0]
+  if (!f) return null
+  const str = (n?: number | null) => (n ? String(n) : undefined)
+  const isFloat = f.frameType === 'float'
+  // With a mat, the form wants the art size, plus the frame size the mat fills.
+  const matted = !isFloat && f.artWidth && f.artHeight
+  const holds = f.openingWidth && f.openingHeight
+  const size = sizeLabel(f.openingWidth, f.openingHeight)
+  return {
+    frame: frameNo(number),
+    note: `Another one like frame No. ${frameNo(number)}: ${[frameName(f), size, f.faceWidth && !isFloat ? `${inches(f.faceWidth)} in face width` : ''].filter(Boolean).join(', ')}.`,
+    width: str(matted ? f.artWidth : f.openingWidth),
+    height: str(matted ? f.artHeight : f.openingHeight),
+    frameSize: matted && holds ? `${f.openingWidth} x ${f.openingHeight}` : undefined,
+    wood: f.wood && f.wood !== 'other' ? f.wood : undefined,
+    faceWidth: !isFloat && f.faceWidth && [1, 1.5, 2].includes(f.faceWidth) ? String(f.faceWidth) : undefined,
+    artworkType: isFloat ? 'canvas' : undefined,
+    canvasDepth: isFloat ? str(f.canvasDepth) : undefined,
+  }
 }

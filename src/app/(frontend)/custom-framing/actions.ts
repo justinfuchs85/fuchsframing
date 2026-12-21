@@ -1,6 +1,7 @@
 'use server'
 import { payloadClient } from '@/lib/payload'
 import { parseSize } from '@/lib/cutlist'
+import { frameNo, parseFrameNo } from '@/lib/frames'
 
 export type QuoteState = { ok?: boolean; error?: string }
 
@@ -43,6 +44,8 @@ export async function submitQuote(_prev: QuoteState, form: FormData): Promise<Qu
   }
 
   const product = String(form.get('product') || '')
+  // came from a frame's own page (/f/0142), by tapping its tag
+  const likeFrame = parseFrameNo(String(form.get('frame') || ''))
   const message = String(form.get('message') || '').trim()
 
   const doc = await payload.create({
@@ -63,7 +66,7 @@ export async function submitQuote(_prev: QuoteState, form: FormData): Promise<Qu
       matFrameSize: isCanvas ? '' : frameSize,
       neededBy: String(form.get('neededBy') || ''),
       pickup: form.get('pickup') === 'on',
-      message: product ? `[Asked from product: ${product}]\n${message}` : message,
+      message: likeFrame ? `[Asked from frame No. ${frameNo(likeFrame)}]\n${message}` : product ? `[Asked from product: ${product}]\n${message}` : message,
       artworkPhoto,
       status: 'new',
     },

@@ -9,6 +9,15 @@ export const WOOD_TONES: Record<string, { label: string; light: string; mid: str
   other: { label: 'Mixed', light: '#bfa07c', mid: '#94744f', dark: '#62492f' },
 }
 
+/** What to expect from each wood, on product and frame pages. */
+export const WOOD_NOTES: Record<string, string> = {
+  walnut: 'Black walnut from a Michigan sawmill. Expect color variation, including some pale sapwood. It mellows slightly over time.',
+  cherry: 'Cherry darkens noticeably in the first months of light exposure, from pinkish tan to a deep red-brown.',
+  oak: 'Red oak has open, pronounced grain and a warm honey tone.',
+  maple: 'Hard maple is pale, dense and smooth, with an occasional ripple in the grain.',
+  other: 'A mix of species, chosen for contrast.',
+}
+
 const FRACTIONS: Record<string, string> = { '125': '⅛', '25': '¼', '375': '⅜', '5': '½', '625': '⅝', '75': '¾', '875': '⅞' }
 const inch = (n: string) => {
   const [whole, dec] = n.split('.')

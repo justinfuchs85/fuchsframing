@@ -70,6 +70,7 @@ export interface Config {
     products: Product;
     orders: Order;
     'quote-requests': QuoteRequest;
+    frames: Frame;
     'quote-photos': QuotePhoto;
     media: Media;
     users: User;
@@ -83,6 +84,7 @@ export interface Config {
     products: ProductsSelect<false> | ProductsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
     'quote-requests': QuoteRequestsSelect<false> | QuoteRequestsSelect<true>;
+    frames: FramesSelect<false> | FramesSelect<true>;
     'quote-photos': QuotePhotosSelect<false> | QuotePhotosSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -98,6 +100,7 @@ export interface Config {
   globals: {
     'home-page': HomePage;
     'about-page': AboutPage;
+    'frame-care': FrameCare;
     policies: Policy;
     settings: Setting;
     pricing: Pricing;
@@ -105,6 +108,7 @@ export interface Config {
   globalsSelect: {
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
+    'frame-care': FrameCareSelect<false> | FrameCareSelect<true>;
     policies: PoliciesSelect<false> | PoliciesSelect<true>;
     settings: SettingsSelect<false> | SettingsSelect<true>;
     pricing: PricingSelect<false> | PricingSelect<true>;
@@ -438,6 +442,80 @@ export interface QuotePhoto {
   };
 }
 /**
+ * One record per finished frame, with its own page for the tag on the back. Pick a quote or product and save, and the specs fill themselves in.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "frames".
+ */
+export interface Frame {
+  id: number;
+  /**
+   * Custom job? Pick it and the blanks below fill in when you save.
+   */
+  quote?: (number | null) | QuoteRequest;
+  /**
+   * Or the shop listing it was sold as. Same deal.
+   */
+  product?: (number | null) | Product;
+  /**
+   * One good photo of this actual frame is plenty. The first one leads.
+   */
+  photos?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  wood?: ('walnut' | 'cherry' | 'oak' | 'maple' | 'other') | null;
+  splineWood?: ('walnut' | 'cherry' | 'oak' | 'maple' | 'other') | null;
+  frameType?: ('picture' | 'float' | 'album' | 'shadowbox' | 'other') | null;
+  /**
+   * What fits in the frame: the art, or the mat around it. For a float, the canvas.
+   */
+  openingWidth?: number | null;
+  openingHeight?: number | null;
+  canvasDepth?: number | null;
+  /**
+   * Leave blank if there is no mat
+   */
+  artWidth?: number | null;
+  artHeight?: number | null;
+  /**
+   * From a quote this is worked out, not measured
+   */
+  outsideWidth?: number | null;
+  outsideHeight?: number | null;
+  faceWidth?: number | null;
+  finish?: string | null;
+  dateMade?: string | null;
+  /**
+   * Optional. A knot you kept, where the board came from. This page is public, so leave out the buyer’s name and address.
+   */
+  story?: string | null;
+  /**
+   * Only you see this
+   */
+  privateNotes?: string | null;
+  /**
+   * Assigned on the first save. Never reused.
+   */
+  frameNumber?: number | null;
+  /**
+   * Off means the tag opens a "not found" page
+   */
+  published?: boolean | null;
+  /**
+   * Tick after you test the tag. Protects this record from being deleted.
+   */
+  tagWritten?: boolean | null;
+  /**
+   * Who has it. Never shown on the page.
+   */
+  order?: (number | null) | Order;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -499,6 +577,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'quote-requests';
         value: number | QuoteRequest;
+      } | null)
+    | ({
+        relationTo: 'frames';
+        value: number | Frame;
       } | null)
     | ({
         relationTo: 'quote-photos';
@@ -663,6 +745,41 @@ export interface QuoteRequestsSelect<T extends boolean = true> {
   message?: T;
   artworkPhoto?: T;
   privateNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "frames_select".
+ */
+export interface FramesSelect<T extends boolean = true> {
+  quote?: T;
+  product?: T;
+  photos?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  wood?: T;
+  splineWood?: T;
+  frameType?: T;
+  openingWidth?: T;
+  openingHeight?: T;
+  canvasDepth?: T;
+  artWidth?: T;
+  artHeight?: T;
+  outsideWidth?: T;
+  outsideHeight?: T;
+  faceWidth?: T;
+  finish?: T;
+  dateMade?: T;
+  story?: T;
+  privateNotes?: T;
+  frameNumber?: T;
+  published?: T;
+  tagWritten?: T;
+  order?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -869,6 +986,30 @@ export interface AboutPage {
   createdAt?: string | null;
 }
 /**
+ * Shown on every frame’s page, the one its tag opens. One step per line.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "frame-care".
+ */
+export interface FrameCare {
+  id: number;
+  care?: string | null;
+  /**
+   * Added to the list above, except on float frames, which have no acrylic
+   */
+  glazing?: string | null;
+  /**
+   * Picture and album frames
+   */
+  swapPicture?: string | null;
+  /**
+   * Canvas float frames
+   */
+  swapFloat?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "policies".
  */
@@ -1052,6 +1193,19 @@ export interface AboutPageSelect<T extends boolean = true> {
   headline?: T;
   photo?: T;
   body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "frame-care_select".
+ */
+export interface FrameCareSelect<T extends boolean = true> {
+  care?: T;
+  glazing?: T;
+  swapPicture?: T;
+  swapFloat?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

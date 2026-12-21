@@ -11,6 +11,7 @@ import { migrations } from './migrations'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Products } from './collections/Products'
+import { Frames } from './collections/Frames'
 import { Orders } from './collections/Orders'
 import { QuoteRequests } from './collections/QuoteRequests'
 import { QuotePhotos } from './collections/QuotePhotos'
@@ -18,6 +19,7 @@ import { Pricing } from './globals/Pricing'
 import { Settings } from './globals/Settings'
 import { HomePage } from './globals/HomePage'
 import { AboutPage } from './globals/AboutPage'
+import { FrameCare } from './globals/FrameCare'
 import { Policies } from './globals/Policies'
 
 const filename = fileURLToPath(import.meta.url)
@@ -41,8 +43,8 @@ export default buildConfig({
     meta: { titleSuffix: ' · Fuchs Framing' },
     importMap: { baseDir: path.resolve(dirname) },
   },
-  collections: [Products, Orders, QuoteRequests, QuotePhotos, Media, Users],
-  globals: [HomePage, AboutPage, Policies, Settings, Pricing],
+  collections: [Products, Orders, QuoteRequests, Frames, QuotePhotos, Media, Users],
+  globals: [HomePage, AboutPage, FrameCare, Policies, Settings, Pricing],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },

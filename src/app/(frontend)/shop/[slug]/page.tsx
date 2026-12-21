@@ -5,21 +5,13 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import { payloadClient } from '@/lib/payload'
 import { imageDims, imageUrl, px } from '@/lib/media'
 import { Dim } from '../../components/Drawing'
-import { fmtSize, inches, money, partNo, WOOD_TONES } from '@/lib/format'
+import { fmtSize, inches, money, partNo, WOOD_NOTES, WOOD_TONES } from '@/lib/format'
 import { FrameArt } from '../../components/FrameArt'
 import { AddToCart } from '../../components/AddToCart'
 import { ProductCard } from '../../components/ProductCard'
 import { Reveal } from '../../components/Reveal'
 
 export const revalidate = 60
-
-const WOOD_NOTES: Record<string, string> = {
-  walnut: 'Black walnut from a Michigan sawmill. Expect color variation, including some pale sapwood. It mellows slightly over time.',
-  cherry: 'Cherry darkens noticeably in the first months of light exposure, from pinkish tan to a deep red-brown.',
-  oak: 'Red oak has open, pronounced grain and a warm honey tone.',
-  maple: 'Hard maple is pale, dense and smooth, with an occasional ripple in the grain.',
-  other: 'A mix of species, chosen for contrast.',
-}
 
 async function getProduct(slug: string) {
   const payload = await payloadClient()

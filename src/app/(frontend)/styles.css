@@ -558,3 +558,31 @@ p { margin: 0 0 1em; }
   .product-card-body h3 { font-size: 0.92rem; }
   .wood-grid, .spec-strip ul { grid-template-columns: 1fr; }
 }
+
+/* ---------- Frame record: the page a frame's NFC tag opens ---------- */
+.frame-page h1, .frame-page h2 { font-weight: 600; }
+.frame-page h2 { font-size: 1.45rem; font-variation-settings: 'opsz' 36; letter-spacing: -0.01em; }
+.frame-head { position: relative; margin-bottom: clamp(28px, 4vw, 48px); }
+.frame-head h1 { font-size: clamp(2.5rem, 5.6vw, 4.2rem); margin-bottom: 0.25em; font-variant-numeric: lining-nums tabular-nums; }
+.frame-head .lede { margin: 0; }
+.corner-sketch { position: absolute; right: 0; bottom: -12px; width: min(38%, 420px); }
+.corner-sketch path { stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.corner-sketch .construct path { stroke: var(--line-2); stroke-width: 0.8; }
+.corner-sketch .edge path:first-child { fill: var(--paper); }
+.corner-sketch .spline { stroke: var(--ember); stroke-width: 4; }
+.pdp-gallery .frame-lead { aspect-ratio: auto; overflow: visible; background: none; }
+.frame-lead img { height: auto; max-height: 82vh; border-radius: var(--r); }
+.frame-story p { color: var(--ink-2); white-space: pre-line; margin: 0; }
+.frame-page .specs { margin-top: 0; }
+.frame-story + .specs { margin-top: 26px; }
+.frame-again { background: var(--card); border: 1px solid var(--line-2); border-radius: var(--r-lg); padding: clamp(20px, 3vw, 28px); }
+.frame-again p { color: var(--ink-2); }
+.frame-care { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 88px); margin-top: clamp(48px, 7vw, 88px); padding-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--line-2); }
+.frame-care ul, .frame-care ol { margin: 0; padding-left: 1.3em; color: var(--ink-2); }
+.frame-care li { padding-left: 4px; margin-bottom: 10px; }
+.frame-care li::marker { color: var(--ink-3); }
+.frame-help { margin: 40px 0 0; color: var(--ink-2); }
+@media (max-width: 720px) {
+  .frame-care { grid-template-columns: 1fr; }
+  .corner-sketch { position: static; display: block; width: 62%; margin: -20px 0 12px -8px; }
+}
