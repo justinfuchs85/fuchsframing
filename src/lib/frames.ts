@@ -2,6 +2,7 @@
 import { calc, floatFromQuote, isWood, matFromQuote, parseSize, woodOf } from './cutlist'
 import { inches, WOOD_TONES } from './format'
 import { FRAME_TYPES } from './quoteSummary'
+import type { Frame, Media } from '@/payload-types'
 
 /** 142 → "0142". Printed on labels and used in the tag's web address, so don't change the format. */
 export const frameNo = (n: number | string) => String(n).padStart(4, '0')
@@ -66,4 +67,33 @@ export function specsFromProduct(p: Record<string, any>) {
     outsideHeight: p.outsideHeight || undefined,
     faceWidth: p.faceWidth || undefined,
   }
+}
+
+/** What the public page shows. */
+export type PublicFrame = Pick<
+  Frame,
+  'wood' | 'splineWood' | 'frameType' | 'finish' | 'story' | 'photos' | 'dateMade' | 'openingWidth' | 'openingHeight' | 'canvasDepth' | 'artWidth' | 'artHeight' | 'outsideWidth' | 'outsideHeight' | 'faceWidth'
+>
+
+const samplePhoto = (url: string, alt: string) => ({ image: { url, alt } as Media })
+
+/** The made-up frame at /f/sample. Lives in code so it never uses up a frame number. */
+export const SAMPLE_FRAME: PublicFrame = {
+  wood: 'cherry',
+  splineWood: 'walnut',
+  frameType: 'picture',
+  finish: 'Hand-rubbed oil',
+  // 11 x 14 art, 2 in mat, 1 in face, run through the cut-list math
+  artWidth: 11,
+  artHeight: 14,
+  openingWidth: 14.75,
+  openingHeight: 17.75,
+  outsideWidth: 16.25,
+  outsideHeight: 19.25,
+  faceWidth: 1,
+  story: 'Every frame gets a few lines here: where the board came from, a knot worth keeping, or what it was built to hold.',
+  photos: [
+    samplePhoto('/img/miter-closeup.jpg', 'Cherry frame corners with walnut splines'),
+    samplePhoto('/img/stack-splines.jpg', 'A stack of cherry frames, each corner held with a walnut spline'),
+  ],
 }

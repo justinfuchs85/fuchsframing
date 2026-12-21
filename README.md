@@ -11,7 +11,7 @@ Storefront and admin for fuchsframing.com, replacing Squarespace.
 | Products (wood, size, price, sale price, in-stock vs made-to-order vs quote-only, stock count, photos, details, weight in lbs) | `src/collections/Products.ts` |
 | Orders, created by the Stripe webhook | `src/collections/Orders.ts` |
 | Custom quotes from the form. Set a price, set status to **Quoted**, save, and a Stripe payment link appears for you to send | `src/collections/QuoteRequests.ts` |
-| Frame records: one per finished frame, each with a permanent page at `/f/0142` for the NFC tag on the back. Care steps are shared, in Site → Frame care | `src/collections/Frames.ts`, `src/globals/FrameCare.ts`, `src/app/(frontend)/f/[number]/` |
+| Frame records: one per finished frame, each with a permanent page at `/f/0142` for the NFC tag on the back. Care steps are shared, in Site → Frame care | `src/collections/Frames.ts`, `src/globals/FrameCare.ts`, `src/app/(frontend)/f/[number]/`; sample to show people at `/f/sample` |
 | Homepage, About and shop settings (shipping rate, free-shipping threshold, local pickup, "shop closed" switch, announcement bar) | `src/globals/` |
 | Storefront pages | `src/app/(frontend)/` |
 | Checkout (re-prices the cart from the database, checks stock) | `src/app/(frontend)/actions.ts` |

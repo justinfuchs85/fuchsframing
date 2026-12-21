@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { payloadClient } from '@/lib/payload'
 import { inches } from '@/lib/format'
-import { frameName, frameNo, parseFrameNo, sizeLabel } from '@/lib/frames'
+import { frameName, frameNo, parseFrameNo, SAMPLE_FRAME, sizeLabel } from '@/lib/frames'
 import { QuoteForm } from './QuoteForm'
 import { Reveal } from '../components/Reveal'
 
@@ -62,10 +62,7 @@ export default async function Custom({ searchParams }: { searchParams: Promise<{
 /** "Make me another like this" on a frame's page: start the form from that frame's specs. */
 async function fromFrame(raw?: string) {
   const number = parseFrameNo(raw)
-  if (!number) return null
-  const payload = await payloadClient()
-  const { docs } = await payload.find({ collection: 'frames', where: { frameNumber: { equals: number } }, limit: 1, depth: 0, overrideAccess: false })
-  const f = docs[0]
+  const f = raw === 'sample' ? SAMPLE_FRAME : number ? await findFrame(number) : null
   if (!f) return null
   const str = (n?: number | null) => (n ? String(n) : undefined)
   const isFloat = f.frameType === 'float'
@@ -74,8 +71,8 @@ async function fromFrame(raw?: string) {
   const holds = f.openingWidth && f.openingHeight
   const size = sizeLabel(f.openingWidth, f.openingHeight)
   return {
-    frame: frameNo(number),
-    note: `Another one like frame No. ${frameNo(number)}: ${[frameName(f), size, f.faceWidth && !isFloat ? `${inches(f.faceWidth)} in face width` : ''].filter(Boolean).join(', ')}.`,
+    frame: number ? frameNo(number) : undefined,
+    note: `${number ? `Another one like frame No. ${frameNo(number)}` : 'One like the sample frame'}: ${[frameName(f), size, f.faceWidth && !isFloat ? `${inches(f.faceWidth)} in face width` : ''].filter(Boolean).join(', ')}.`,
     width: str(matted ? f.artWidth : f.openingWidth),
     height: str(matted ? f.artHeight : f.openingHeight),
     frameSize: matted && holds ? `${f.openingWidth} x ${f.openingHeight}` : undefined,
@@ -84,4 +81,10 @@ async function fromFrame(raw?: string) {
     artworkType: isFloat ? 'canvas' : undefined,
     canvasDepth: isFloat ? str(f.canvasDepth) : undefined,
   }
+}
+
+async function findFrame(number: number) {
+  const payload = await payloadClient()
+  const { docs } = await payload.find({ collection: 'frames', where: { frameNumber: { equals: number } }, limit: 1, depth: 0, overrideAccess: false })
+  return docs[0]
 }

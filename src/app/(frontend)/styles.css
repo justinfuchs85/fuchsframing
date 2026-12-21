@@ -565,6 +565,8 @@ p { margin: 0 0 1em; }
 .frame-head { position: relative; margin-bottom: clamp(28px, 4vw, 48px); }
 .frame-head h1 { font-size: clamp(2.5rem, 5.6vw, 4.2rem); margin-bottom: 0.25em; font-variant-numeric: lining-nums tabular-nums; }
 .frame-head .lede { margin: 0; }
+.frame-sample { max-width: 34em; margin: 14px 0 0; font-size: 0.95rem; color: var(--ink-3); }
+.frame-page .pdp-thumbs .photo:only-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
 .corner-sketch { position: absolute; right: 0; bottom: -12px; width: min(38%, 420px); }
 .corner-sketch path { stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
 .corner-sketch .construct path { stroke: var(--line-2); stroke-width: 0.8; }
