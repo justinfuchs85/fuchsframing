@@ -570,8 +570,10 @@ p { margin: 0 0 1em; }
 .corner-sketch { position: absolute; right: 0; bottom: -12px; width: min(38%, 420px); }
 .corner-sketch path { stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
 .corner-sketch .construct path { stroke: var(--line-2); stroke-width: 0.8; }
-.corner-sketch .edge path:first-child { fill: var(--paper); }
-.corner-sketch .spline { stroke: var(--ember); stroke-width: 4; }
+.corner-sketch .edge path { fill: var(--paper); }
+.corner-sketch .edge path:last-child { fill: none; }
+.corner-sketch .spline { fill: var(--ember); stroke: none; }
+.corner-sketch .hidden path { stroke-width: 0.9; stroke-dasharray: 3 3; opacity: 0.55; }
 .pdp-gallery .frame-lead { aspect-ratio: auto; overflow: visible; background: none; }
 .frame-lead img { height: auto; max-height: 82vh; border-radius: var(--r); }
 .frame-story p { color: var(--ink-2); white-space: pre-line; margin: 0; }

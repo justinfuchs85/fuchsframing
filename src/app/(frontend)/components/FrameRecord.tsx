@@ -5,6 +5,7 @@ import { inches, WOOD_NOTES, WOOD_TONES } from '@/lib/format'
 import { frameName, frameNo, sizeLabel, type PublicFrame } from '@/lib/frames'
 import { CARE_DEFAULT, GLAZING_DEFAULT, SWAP_FLOAT_DEFAULT, SWAP_PICTURE_DEFAULT } from '@/globals/frameCareDefaults'
 import { CornerSketch } from './CornerSketch'
+import { FLOAT, THICK } from '@/lib/cutlist'
 import { FrameArt } from './FrameArt'
 
 /** A frame's page. Without a number it's the sample at /f/sample, so the two can't drift apart. */
@@ -38,7 +39,7 @@ export async function FrameRecord({ f, number }: { f: PublicFrame; number?: numb
     <div className="page-top frame-page">
       <div className="wrap">
         <header className="frame-head">
-          <CornerSketch />
+          <CornerSketch face={isFloat ? FLOAT.wall : f.faceWidth || undefined} depth={isFloat ? FLOAT.ledge + (f.canvasDepth || FLOAT.defaultDepth) + FLOAT.proud : THICK} />
           <h1>{number ? `Frame No. ${frameNo(number)}` : 'Sample frame'}</h1>
           <p className="lede">
             {name}, made by hand in Grand Rapids{made ? `, ${made}` : ''}.
